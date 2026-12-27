@@ -8,7 +8,7 @@ In C#, **generic types** are a feature that allows developers to define classes,
 
 1. **Type Safety**: With generics, you can define a data structure that enforces type consistency. This helps catch errors at compile time rather than runtime.
 2. **Code Reusability**: Generics allow you to create classes or methods that work with any data type, reducing the need for duplicating code.
-3. **Performance**: Generics eliminate the need for boxing/unboxing operations when working with value types, which is important for performance in cases of collections or computationally intensive tasks.
+3. **Performance**: A `List<int>` stores integers without boxing each element. Generic code can still box a value, for example when a method converts its `int` argument to `object`. The collection and its backing storage can still allocate.
 
 ### Explanation with a Real-World Example
 
@@ -108,3 +108,8 @@ The generic interface `IPaymentProcessor<T>` allows you to implement payment pro
 - **Type Safety and Performance**: Emphasize the compile-time type checking that helps avoid runtime errors, especially when dealing with complex or high-performance systems.
 
 Presenting this knowledge in an interview setting shows a deep understanding of C#'s generics and their real-world benefits.
+
+### Official references
+
+- [Generic Collections in .NET - .NET](https://learn.microsoft.com/en-us/dotnet/standard/generics/collections)
+- [Boxing and Unboxing - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)

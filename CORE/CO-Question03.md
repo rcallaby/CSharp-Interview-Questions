@@ -1,139 +1,39 @@
-# CORE - Question 03 - Explain the difference between CoreCLR and .NEt CLR?
+# CORE - Question 03 - How does CoreCLR differ from the .NET Framework CLR?
 
-The **CoreCLR** and the **.NET CLR (Common Language Runtime)** are both **runtime environments** responsible for executing .NET applications, but they differ in **platform scope**, **architecture**, and **evolution**.
+**CLR** stands for Common Language Runtime. In this comparison, the Framework CLR is the Windows runtime shipped with .NET Framework. CoreCLR is the cross-platform implementation used by .NET Core and many modern .NET applications.
 
-Here’s a breakdown of the **key differences**, including their history, features, and practical impact.
+| Topic | .NET Framework CLR | CoreCLR |
+| --- | --- | --- |
+| Deployment | Installed as part of .NET Framework on Windows | Shared runtime or a runtime bundled with the app on supported platforms |
+| Code execution | JIT compilation or precompiled native images | JIT compilation, including configurable tiering, and ReadyToRun images |
+| Loading | Multiple application domains are supported | One application domain. Collectible assembly load contexts support unloading |
+| Managed memory | Generational GC, workstation or server | Generational GC, workstation or server |
 
----
+Both runtimes load types, process exceptions and track managed references. For example, an array kept in a live static field can survive repeated collections on either runtime. Switching to server GC cannot fix that retention. Remove the reference when the application no longer needs the array.
 
-## What is the CLR?
-
-**CLR (Common Language Runtime)** is the **runtime environment** of the original **.NET Framework**, released in 2002. It is Windows-only and provides:
-
-* JIT compilation (IL to native code)
-* Garbage collection
-* Code access security
-* Exception handling
-* Type safety
-* Interoperability with COM and Win32
-
-### It’s tightly coupled with:
-
-* Windows OS APIs
-* The Global Assembly Cache (GAC)
-* System.Web (ASP.NET)
-* WinForms, WPF (prior to .NET Core 3.0)
-
----
-
-## What is CoreCLR?
-
-**CoreCLR** is the **runtime component** of **.NET Core** and **.NET 5/6/7/8+**. It is **open source, cross-platform**, and **modular**.
-
-It shares the same **core concepts** as CLR (JIT, GC, type system), but is:
-
-* Platform-agnostic (Windows, Linux, macOS)
-* Lightweight and modular
-* More optimized for cloud, microservices, and containers
-* The default runtime from **.NET Core 1.0** to **.NET 8**
-
----
-
-## Feature-by-Feature Comparison
-
-| Feature               | .NET CLR                          | CoreCLR (.NET Core/.NET 5+)               |
-| --------------------- | --------------------------------- | ----------------------------------------- |
-| OS Support            | Windows only                      | Cross-platform (Windows, Linux, macOS)    |
-| Open Source           | ❌ No                              | ✅ Yes (on GitHub)                         |
-| Modular Design        | ❌ Monolithic                      | ✅ Modular via NuGet                       |
-| Performance           | Slower startup, larger footprint  | Optimized for performance and size        |
-| App Model Support     | WPF, WinForms, ASP.NET (classic)  | ASP.NET Core, WPF (Windows only), Blazor  |
-| Deployment Model      | Requires system-wide .NET install | Supports self-contained, portable deploys |
-| GC / JIT Enhancements | Legacy GC and JIT                 | Tiered compilation, aggressive GC tuning  |
-| Targeted Scenarios    | Desktop apps, enterprise IT       | Microservices, web APIs, cross-platform   |
-
----
-
-## Code Example: Runtime Introspection
-
-You can inspect which runtime you're using:
+## How can I tell what is running?
 
 ```csharp
-Console.WriteLine(System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
+using System;
+using System.Runtime;
+using System.Runtime.InteropServices;
+
+Console.WriteLine(RuntimeInformation.FrameworkDescription);
+Console.WriteLine(GCSettings.IsServerGC);
 ```
 
-### Output (on Windows):
+This snippet uses C# 9 top-level statements. The first line of output describes the framework product and version. The second reports whether server GC is active. A product string such as `.NET 10.0.0` alone does not identify the engine. For example, .NET 10 mobile targets such as Android used Mono by default.
 
-* On .NET Framework:
-  `"Microsoft .NET Framework 4.8.XXXX"`
-* On .NET Core 3.1:
-  `".NET Core 3.1.XX"`
-* On .NET 6+:
-  `".NET 6.0.XX"`
+For an interview, name the target and deployment before discussing performance. A Native AOT application runs without a JIT and still uses runtime services such as GC. Startup, throughput and memory use depend on the workload.
 
----
+### Official references
 
-## Architecture Perspective
-
-### .NET CLR (pre-Core)
-
-```
-[Your App]
-   ↓
-[CLR - Windows-only]
-   ↓
-[Windows OS]
-```
-
-### CoreCLR
-
-```
-[Your App]
-   ↓
-[CoreCLR - Cross-Platform]
-   ↓
-[Windows / Linux / macOS]
-```
-
----
-
-## Deployment Differences
-
-### .NET CLR (classic):
-
-```bash
-C:\Windows\Microsoft.NET\Framework\v4.0.30319
-```
-
-* Centralized install
-* All apps share the same CLR version
-
-### CoreCLR (.NET Core / 5+):
-
-```bash
-dotnet publish -r win-x64 --self-contained
-```
-
-* You can package **your own runtime** with the app
-* Ideal for containers and cloud apps
-
----
-
-## Summary
-
-| Aspect           | .NET CLR               | CoreCLR                                  |
-| ---------------- | ---------------------- | ---------------------------------------- |
-| Runtime for      | .NET Framework         | .NET Core and modern .NET (5+)           |
-| Platform support | Windows only           | Cross-platform                           |
-| Modern use case  | Legacy enterprise apps | Modern apps, cloud-native, microservices |
-| Future support   | In maintenance mode    | Actively developed and improved          |
-
----
-
-## Important Clarification
-
-* **CoreCLR** is not a "new" CLR — it’s a **reimagined** runtime for modern workloads.
-* In **.NET 5+**, Microsoft unified the platform under one runtime, and CoreCLR became the default **runtime engine** under the ".NET" brand — i.e., **CoreCLR powers .NET 5, 6, 7, 8+**.
-
----
-
+- [Common Language Runtime (CLR) overview - .NET](https://learn.microsoft.com/en-us/dotnet/standard/clr)
+- [Ngen.exe (Native Image Generator) - .NET Framework](https://learn.microsoft.com/en-us/dotnet/framework/tools/ngen-exe-native-image-generator)
+- [Breaking change - CoreCLR replaces Mono runtime for .NET mobile apps - .NET](https://learn.microsoft.com/en-us/dotnet/core/compatibility/maui/11/mobile-runtime-replacement)
+- [GCSettings.IsServerGC Property (System.Runtime)](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.gcsettings.isservergc)
+- [RuntimeInformation.FrameworkDescription Property (System.Runtime.InteropServices)](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.runtimeinformation.frameworkdescription)
+- [Workstation vs. server garbage collection (GC) - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/workstation-server-gc)
+- [.NET Framework technologies unavailable on .NET 6+](https://learn.microsoft.com/en-us/dotnet/core/porting/net-framework-tech-unavailable)
+- [ReadyToRun deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/ready-to-run)
+- [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)

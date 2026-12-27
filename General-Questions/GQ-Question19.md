@@ -14,6 +14,11 @@ Some of the benefits of using LINQ in C# include:
 
 + Code reuse: LINQ allows developers to reuse queries across different data sources, reducing the amount of code that needs to be written and maintained.
 
-+ Improved performance: LINQ queries are optimized at runtime, which can lead to improved performance over traditional programming techniques.
++ Query execution depends on the provider. LINQ to Objects uses .NET methods, while a database provider may translate an expression tree into SQL. The CLR does not guarantee that a query runs faster than a loop.
 
 Overall, LINQ is a powerful tool that can help developers write more expressive, concise, and maintainable code when working with data in C#.
+
+### Official references
+
+- [Language Integrated Query (LINQ) - C#](https://learn.microsoft.com/en-us/dotnet/csharp/linq/)
+- [Performance improvements in .NET 8](https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/)

@@ -10,8 +10,8 @@ The **.NET compiler** and the **GCC (GNU Compiler Collection)** compiler serve d
 |------------------------|--------------------------------------------------|------------------------------------------|
 | **Target Ecosystem**   | .NET ecosystem (C#, VB.NET, F#, etc.)            | C, C++, Fortran, Objective-C, etc.       |
 | **Output**             | Intermediate Language (IL/MSIL) or native code  | Native machine code                      |
-| **Runtime Dependency**| Requires the .NET runtime (CLR)                  | No runtime dependency; standalone binary |
-| **Compilation Model**  | Just-In-Time (JIT) or Ahead-Of-Time (AOT)       | Ahead-Of-Time (AOT) only                 |
+| **Runtime Dependency** | Shared or bundled .NET runtime services | Can depend on shared native libraries |
+| **Compilation Model** | Commonly IL followed by JIT or AOT | Typically ahead of time for C and C++ |
 | **Optimization Focus** | Managed code optimizations (e.g., memory safety)| Native system optimizations              |
 
 ---
@@ -19,11 +19,11 @@ The **.NET compiler** and the **GCC (GNU Compiler Collection)** compiler serve d
 ### Architectural Differences:
 
 #### 1. **.NET Compiler**
-The .NET compiler (e.g., Roslyn for C#) transforms source code into **Intermediate Language (IL)**, which is a CPU-independent bytecode. This bytecode runs on the **Common Language Runtime (CLR)**, which performs **Just-In-Time (JIT)** compilation to translate IL into native code during execution.
+Roslyn typically produces an assembly containing IL and metadata. On CoreCLR the JIT can compile methods to native instructions at runtime. Publishing can also precompile code.
 
 - **Managed Code**: The CLR provides garbage collection, memory safety, and other runtime features.
 - **Cross-Platform**: Tools like .NET Core or .NET 6+ allow running the same IL on different platforms.
-- **Ahead-Of-Time Compilation**: Tools like `dotnet publish -r` can produce native binaries, bypassing JIT.
+- **Ahead-of-Time Compilation**: A runtime identifier passed with `-r` only specifies a target. Native AOT requires an explicit setting such as `PublishAot=true`. ReadyToRun can still use the JIT.
 
 #### Example in .NET (C#):
 ```csharp
@@ -39,13 +39,11 @@ class Program
 ```
 Compilation Steps:
 1. **Source Code → IL**: The C# compiler generates an assembly (`.exe` or `.dll`) containing IL.
-2. **IL → Native Code**: The CLR JIT compiles the IL into machine-specific instructions at runtime.
+2. **IL → Native Code**: In a typical JIT deployment, methods are compiled as needed.
 
 #### 2. **GCC Compiler**
-GCC directly compiles source code (e.g., in C or C++) into native machine code for a specific architecture (e.g., x86, ARM). The output is a self-contained binary with no need for a managed runtime.
+GCC typically compiles C or C++ ahead of time for a target architecture. A native executable may depend on the C runtime and other shared libraries.
 
-- **Standalone Binaries**: No additional runtime is required; the binaries include everything they need.
-- **Performance**: Since there is no JIT overhead, GCC-generated binaries can start faster and have predictable runtime performance.
 - **Static and Dynamic Linking**: GCC supports linking against static or shared libraries.
 
 #### Example in C (GCC):
@@ -67,7 +65,7 @@ Compilation Steps:
 ### Performance Comparison:
 
 1. **Startup Time**:  
-   - GCC binaries start faster since they are precompiled into native code.  
+   - Ahead-of-time native code avoids JIT work. Actual startup also depends on loading and initialization.
    - .NET applications may experience a delay due to JIT compilation, though this can be mitigated with AOT compilation.
 
 2. **Runtime Optimizations**:  
@@ -75,8 +73,8 @@ Compilation Steps:
    - GCC relies solely on compile-time optimizations, which are static but can be highly tailored to the target machine.
 
 3. **Memory Management**:  
-   - .NET's garbage collector handles memory management automatically.  
-   - GCC leaves memory management to the developer (manual allocation/deallocation).
+   - The .NET GC reclaims unreachable managed storage. Code must still release owned native resources, including when using Native AOT.
+   - In C, dynamically allocated storage generally needs a matching release. Automatic locals have scoped lifetimes. C++ can use resource-owning objects and destructors.
 
 ---
 
@@ -117,9 +115,7 @@ int main() {
 }
 ```
 
-**Performance Observations**:
-- **Memory Management**: The C program may run faster since there's no overhead for garbage collection, but it risks memory issues if improperly managed.
-- **JIT Optimization**: The .NET program could potentially optimize the recursion pattern during runtime.
+Neither factorial function explicitly allocates a heap object in the recursion. Printing and startup can dominate this example. It cannot establish a GC cost or a speed ranking.
 
 ---
 
@@ -128,3 +124,12 @@ int main() {
 - Use **GCC** for systems programming, high-performance native code, or scenarios with constrained environments.
 
 Both tools excel in their domains but are tailored to fundamentally different programming models.
+
+### Official references
+
+- [Managed Execution Process - .NET](https://learn.microsoft.com/en-us/dotnet/standard/managed-execution-process)
+- [.NET application publishing overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/)
+- [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)
+- [ReadyToRun deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/ready-to-run)
+- [Fundamentals of garbage collection - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals)
+- [GCC link options](https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html)

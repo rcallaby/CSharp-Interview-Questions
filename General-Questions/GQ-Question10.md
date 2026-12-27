@@ -6,7 +6,7 @@ In C#, data types are categorized into two main categories: value types and refe
 
 Value Types:
 
-Value types directly store the value itself, and they are usually stored in the stack memory. When you assign a value type to a new variable or pass it as a parameter to a method, a copy of the value is made. As a result, changes made to the copied value do not affect the original value.
+A value-type variable contains a value. Ordinary assignment and passing by value copy it. For a struct, that copies its fields, including any references. Two copies can therefore still refer to the same mutable object. A ref parameter can alias the original variable.
 
 Examples of value types include:
 
@@ -20,34 +20,34 @@ y = 10;    // Changing y does not affect x
 Enumerations:
 
 ```csharp
-enum Color { Red, Green, Blue }
 Color color1 = Color.Red;
 Color color2 = color1; // color2 gets a copy of color1
 color2 = Color.Green;  // Changing color2 does not affect color1
 
+enum Color { Red, Green, Blue }
 ```
 Structures:
 
 ```csharp
-struct Point { public int X; public int Y; }
 Point p1 = new Point { X = 2, Y = 3 };
 Point p2 = p1;         // p2 gets a copy of p1
 p2.X = 5;              // Changing p2 does not affect p1
 
+struct Point { public int X; public int Y; }
 ```
 Reference Types:
 
-Reference types store a reference to the memory location where the data is actually stored, usually on the heap. When you assign a reference type to a new variable or pass it as a parameter to a method, you're passing a reference to the same memory location. This means changes made to the data are reflected wherever that data is referenced.
+A reference-type variable holds a reference or null. Assignment copies the reference. Two variables can observe mutations to one object, but reassigning one variable leaves the other unchanged. A managed reference does not promise a fixed address because the GC can move objects.
 
 Examples of reference types include:
 
 Classes:
 ```csharp
-class Person { public string Name; }
 Person person1 = new Person { Name = "Alice" };
 Person person2 = person1;  // person2 references the same object as person1
 person2.Name = "Bob";      // Changing person2 also changes person1
 
+class Person { public string Name = string.Empty; }
 ```
 Arrays:
 
@@ -65,4 +65,23 @@ string str2 = str1;     // str2 references the same string as str1
 str2 = "Hi";            // Changing str2 does not affect str1
 
 ```
-In summary, the primary difference between value types and reference types in C# lies in how they store and share data. Value types store the actual value, while reference types store a reference to the data's memory location. This difference has implications for memory management, copying behavior, and how changes to data are propagated.
+### Does a value type always live on the stack?
+
+No. An `int` field lives inside its containing object, and an `int[]` stores its elements inline in the array. A local may use a register or a stack slot, or be optimized away. A reference can itself be a local or a field.
+
+```csharp
+int count = 3;
+object snapshot = count;  // Boxing copies the integer.
+count++;
+Console.WriteLine(snapshot); // 3
+```
+
+Boxing normally creates a managed object. Some JITs can eliminate a nonescaping allocation. The copy semantics remain the same.
+
+### Official references
+
+- [Value types - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types)
+- [Reference types - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/reference-types)
+- [Boxing and Unboxing - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)
+- [Fundamentals of garbage collection - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals)
+- [What's new in .NET 9 runtime](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-9/runtime)

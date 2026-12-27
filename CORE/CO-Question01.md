@@ -11,7 +11,7 @@ The terms **.NET** and **.NET Framework** are closely related, but they refer to
 | **Platform**          | Windows-only                                 | Cross-platform (Windows, Linux, macOS)            |
 | **Release Year**      | 2002                                         | .NET Core: 2016; .NET 5+: 2020+                   |
 | **Current Status**    | Legacy (maintenance mode)                    | Actively developed and recommended                |
-| **Deployment**        | System-wide install (GAC)                    | Self-contained or framework-dependent             |
+| **Deployment** | Installed framework, with private or shared assemblies | Framework-dependent or self-contained |
 | **App Models**        | WinForms, WPF, ASP.NET, WCF                  | ASP.NET Core, WinForms/WPF (Windows only), Blazor |
 | **Open Source?**      | Partially                                    | Fully Open Source (.NET Foundation)               |
 | **Unified Platform?** | No – multiple versions for different targets | Yes – “One .NET” for all workloads                |
@@ -85,10 +85,10 @@ The terms **.NET** and **.NET Framework** are closely related, but they refer to
 
 | Category            | .NET Framework                    | .NET (Core / 5+)                       |
 | ------------------- | --------------------------------- | -------------------------------------- |
-| Runtime             | CLR                               | CoreCLR                                |
-| Packaging           | GAC, system-wide install          | NuGet-based, per-app                   |
+| Runtime | .NET Framework CLR | Typically CoreCLR on desktop and server, with alternatives by target |
+| Packaging | Private assemblies or shared assemblies in the GAC | App dependencies and shared frameworks |
 | Project files       | `.csproj` (old MSBuild format)    | Modern SDK-style `.csproj`             |
-| GC & JIT            | Legacy, less optimized            | Tiered JIT, aggressive GC tuning       |
+| GC & JIT | Generational GC and JIT, with native images possible | Generational GC on CoreCLR, configurable tiered JIT, Native AOT available for supported targets |
 | Deployment          | Requires full framework installed | Can bundle everything (self-contained) |
 | Mobile support      | ❌ No                              | ✅ via MAUI/Xamarin                     |
 | WebAssembly support | ❌ No                              | ✅ via Blazor WASM                      |
@@ -100,39 +100,20 @@ The terms **.NET** and **.NET Framework** are closely related, but they refer to
 | If you’re…                                    | Use…                                     |
 | --------------------------------------------- | ---------------------------------------- |
 | Maintaining a large legacy Windows app        | .NET Framework                           |
-| Building new apps (web, cloud, microservices) | .NET 6, 7, or 8                          |
+| Building new apps (web, cloud, microservices) | A supported modern .NET release |
 | Targeting Linux/macOS or containers           | .NET                                     |
-| Needing highest performance and flexibility   | .NET                                     |
+| Comparing runtime performance | Measure startup, throughput and memory for the target workload |
 | Using Windows Forms or WPF                    | .NET 6+ (Windows only) or .NET Framework |
 
 ---
 
-## Unification: "One .NET" Vision
+## Does a unified platform mean one runtime?
 
-With **.NET 5 and beyond**, Microsoft merged:
+Modern .NET shares an SDK and libraries across workloads. The execution engine can vary. For example, .NET 10 Android projects used Mono by default, while typical desktop applications used CoreCLR. .NET Framework remains a separate Windows product. Check target APIs and native dependencies before assuming a library is portable.
 
-* .NET Core
-* Xamarin
-* Mono
-* .NET Framework (partially)
+### Official references
 
-…into a **single platform**: `.NET`
-
-This allows you to use **one SDK, one runtime, and one set of tools** across:
-
-* Cloud
-* Desktop
-* Mobile
-* Web
-* IoT
-* AI/ML
-
----
-
-## Summary
-
-* **.NET Framework** = Windows-only, legacy, full-featured, but not evolving.
-* **.NET (Core/5+)** = Cross-platform, modular, modern, faster, open source, and future-facing.
-
-👉 If you're building a new app today, you should be using the latest **.NET (currently .NET 8)** unless you have a strong legacy dependency.
-
+- [Overview of .NET Framework - .NET Framework](https://learn.microsoft.com/en-us/dotnet/framework/get-started/overview)
+- [Breaking change - CoreCLR replaces Mono runtime for .NET mobile apps - .NET](https://learn.microsoft.com/en-us/dotnet/core/compatibility/maui/11/mobile-runtime-replacement)
+- [.NET application publishing overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/)
+- [Compilation config settings - .NET](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/compilation)
