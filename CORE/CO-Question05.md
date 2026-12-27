@@ -1,180 +1,35 @@
-# CORE - Question 05 - Explain the benefits of using Just In Time compliation in .Net Core?
+# CORE - Question 05 - What are the benefits of JIT compilation in .NET Core?
 
-Just-In-Time (JIT) Compilation in .NET Core is a key performance optimization mechanism that converts **Intermediate Language (IL)** code into **native machine code** just before execution. Let’s break down the **benefits** of JIT in .NET Core and illustrate each with **code examples, performance comparisons**, and **runtime behaviors**.
+A just-in-time compiler translates Common Intermediate Language (CIL) into native instructions while the program runs. On CoreCLR, a method without suitable precompiled code is typically compiled when first needed. Later calls can reuse the generated code.
 
----
+## What can the JIT optimize?
 
-## 1. **Platform-Specific Optimization**
-
-### Benefit:
-
-The JIT compiler produces machine code tailored to the **CPU and operating system** it’s running on. This allows for instruction set optimizations (e.g., using SSE2, AVX).
-
-### 🧪 Example:
+* **Hardware selection.** The JIT can use available CPU instructions for supported vector operations. A scalar loop alone does not guarantee SIMD.
+* **Inlining.** The JIT can substitute a small method body into its caller, exposing further simplifications.
+* **Hot code.** Tiered compilation lets the runtime start with quick JIT or ReadyToRun code and recompile selected methods with more optimization. It is enabled by default on CoreCLR from .NET Core 3.0. Dynamic profile-guided optimization became enabled by default in .NET 8.
 
 ```csharp
-public static void MultiplyVectors()
-{
-    float[] a = new float[1000];
-    float[] b = new float[1000];
-    float[] result = new float[1000];
+using System.Numerics;
 
-    for (int i = 0; i < 1000; i++)
-    {
-        result[i] = a[i] * b[i];
-    }
-}
+static Vector<float> Multiply(Vector<float> a, Vector<float> b) => a * b;
 ```
 
-When compiled with JIT on a CPU that supports SIMD (Single Instruction, Multiple Data), .NET Core can **automatically vectorize** this operation via **System.Numerics.Vectors**, improving performance. The same IL could behave differently (and faster) depending on CPU capabilities.
+This method explicitly multiplies corresponding vector elements. Check `Vector.IsHardwareAccelerated` for hardware support and inspect generated instructions to verify a particular optimization. Neither inlining nor recompilation follows a fixed request count.
 
----
+## What does compilation cost?
 
-## 2. **Adaptive Optimization at Runtime**
+| Publishing choice | Consequence |
+| --- | --- |
+| IL with JIT | Compiling methods consumes CPU time and can delay first use. The runtime can adapt code to actual execution. |
+| ReadyToRun | Native code alongside IL can reduce startup work and increase file size. Some methods still need JIT compilation. |
+| Native AOT | The published program includes native code and runtime services such as GC. No runtime JIT is required. Dynamic code emission via Reflection.Emit is unavailable. |
 
-### Benefit:
+For a command-line tool, measure time to first result. For a service, measure both startup and sustained throughput. Keep the workload, architecture and runtime version fixed. Compare published sizes with equivalent dependencies and make sure a benchmark consumes its result so the optimizer cannot simply discard the work.
 
-JIT can optimize “hot paths” — frequently executed code — after the app has started. It can **inline methods**, **eliminate bounds checks**, and **optimize branches** dynamically.
+### Official references
 
-### Example:
-
-```csharp
-public static int AddNumbers(int a, int b) => a + b;
-```
-
-If `AddNumbers` is called inside a loop:
-
-```csharp
-for (int i = 0; i < 1_000_000; i++)
-{
-    AddNumbers(i, i);
-}
-```
-
-After enough iterations, JIT can decide to **inline** this method for performance (remove function call overhead).
-
-You can observe this behavior using tools like **PerfView** or **BenchmarkDotNet** with **disassembly analysis**:
-
-```csharp
-[Benchmark]
-public void InlinedMethodCall() => AddNumbers(5, 10);
-```
-
----
-
-## 3. **Smaller Initial Deployment Size**
-
-### Benefit:
-
-Unlike Ahead-of-Time (AOT) compilation, which produces a full native image for the entire application, JIT compiles methods only **when they’re needed** (on-demand), leading to a smaller distribution size.
-
-This is especially useful for **microservices** and **cloud deployments** where startup performance isn’t the highest priority.
-
----
-
-## 4. **Support for Dynamic Code**
-
-### Benefit:
-
-JIT enables **runtime code generation**, useful in scenarios like LINQ, expression trees, and dynamic proxies (e.g., `System.Reflection.Emit`).
-
-### Example: Expression Trees
-
-```csharp
-Expression<Func<int, int>> square = x => x * x;
-var compiled = square.Compile();
-Console.WriteLine(compiled(5)); // Output: 25
-```
-
-This works because the runtime can **compile code on the fly**. Without JIT, this would be difficult or impossible.
-
----
-
-## 5. **Tiered Compilation (Since .NET Core 3.0+)**
-
-### Benefit:
-
-.NET Core uses **Tiered Compilation**, where:
-
-* Tier 0: Quick JIT with minimal optimization (faster startup).
-* Tier 1: Optimized recompilation after identifying hot code (better throughput).
-
-This balances **startup time** vs **long-term performance**.
-
-### Example: Effect in ASP.NET Core App
-
-If a controller method is hit repeatedly, JIT recompiles it at Tier 1:
-
-```csharp
-[HttpGet("/compute")]
-public IActionResult Compute()
-{
-    return Ok(LongRunningCalculation());
-}
-```
-
-After a few requests, the JIT optimizes `LongRunningCalculation` automatically. You can observe this with **EventPipe** or `dotnet-trace`.
-
----
-
-## 6. **Better Debugging Experience**
-
-### Benefit:
-
-Since JIT happens at runtime, debugging tools can **map IL to machine code** more easily, making step-through debugging more accurate.
-
-You can inspect:
-
-* IL with `ildasm`
-* JIT-compiled code using `dotnet-trace`, `PerfView`, or `SuperPMI`
-
----
-
-## Counterpoint: When JIT May Not Be Ideal
-
-While JIT has many advantages, there are times when **Ahead-of-Time (AOT)** like Native AOT or ReadyToRun may be preferred:
-
-* Low latency startup (e.g., CLI tools, serverless functions).
-* Environments where runtime code generation is restricted (e.g., iOS, WASM).
-* Shipping fully compiled binaries with no runtime dependency.
-
----
-
-## Performance Visualization with BenchmarkDotNet
-
-```csharp
-[MemoryDiagnoser]
-public class JITDemo
-{
-    [Benchmark]
-    public int StaticMethodCall() => Add(3, 4);
-
-    [Benchmark]
-    public int DynamicMethodCall()
-    {
-        Func<int, int, int> add = (a, b) => a + b;
-        return add(3, 4);
-    }
-
-    public int Add(int a, int b) => a + b;
-}
-```
-
-**Expected outcome:**
-
-* `StaticMethodCall` benefits from JIT inlining.
-* `DynamicMethodCall` introduces overhead — less JIT-friendly.
-
----
-
-## Summary Table
-
-| Benefit                        | Description                              | Best for                      |
-| ------------------------------ | ---------------------------------------- | ----------------------------- |
-| Platform-specific optimization | CPU-tuned instructions (e.g., AVX, SSE)  | High-performance computing    |
-| Adaptive runtime optimization  | Improves performance over time           | Long-running services         |
-| Smaller initial deployment     | Lazy method compilation                  | Cloud-native apps             |
-| Dynamic code execution         | Supports expression trees, proxies, etc. | ORMs, LINQ, compilers         |
-| Tiered Compilation             | Balances startup and throughput          | Web APIs, background services |
-| Better debugging support       | Accurate mapping to source               | Development environments      |
-
+- [Compilation config settings - .NET](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/compilation)
+- [What's new in .NET 8 runtime](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-8/runtime)
+- [Use SIMD and hardware intrinsics in .NET - .NET](https://learn.microsoft.com/en-us/dotnet/standard/simd)
+- [ReadyToRun deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/ready-to-run)
+- [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)

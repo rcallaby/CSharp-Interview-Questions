@@ -1,193 +1,70 @@
-# CORE - Question 04 - Explain the difference between Finalize vs Dispose in .Net CORE?
+# CORE - Question 04 - How do finalization and disposal differ?
 
-In .NET Core (and the .NET ecosystem in general), both **`Finalize`** and **`Dispose`** are used to **release unmanaged resources**, but they serve different purposes and operate in very different ways.
+**Disposal** lets the owner release a resource when work finishes. **Finalization** gives a type a fallback for directly owned native resources if explicit cleanup was missed. Neither operation directly reclaims the managed object.
 
-Let’s break it down with simple language, comparisons, code examples, and when to use which.
+## Who owns what?
 
----
+| Example | Cleanup responsibility |
+| --- | --- |
+| Ordinary `List<int>` | The GC can reclaim unreachable managed storage. The list has no `Dispose` method. |
+| A `StreamWriter` you create for a file | Dispose the writer to flush buffered text and close its underlying stream. The writer is managed. The OS file handle is native. |
+| A writer supplied by a caller | Follow the ownership agreement. Leave a borrowed writer open. |
+| An owned native handle | Prefer an appropriate `SafeHandle` subclass. Dispose it promptly. Its finalizer supplies fallback release. |
 
-## Finalize vs Dispose: Quick Comparison
-
-| Feature         | `Finalize`                           | `Dispose`                                   |
-| --------------- | ------------------------------------ | ------------------------------------------- |
-| Belongs to      | Object class (via `~Destructor()`)   | `IDisposable` interface                     |
-| Triggered by    | **Garbage Collector (GC)**           | **User code (manually)**                    |
-| Deterministic?  | ❌ No – You don’t know *when* it runs | ✅ Yes – You decide *when* it runs           |
-| Purpose         | Cleanup **unmanaged** resources      | Cleanup **managed or unmanaged** resources  |
-| Performance     | Slower – adds GC overhead            | Faster – avoids finalization queue          |
-| Override?       | Override `Finalize()` via destructor | Implement `Dispose()`                       |
-| Recommended Use | Only if unmanaged resources are used | Always when holding resources (e.g., files) |
-
----
-
-## What is `Dispose()`?
-
-The `Dispose()` method comes from the `IDisposable` interface. You use it to **explicitly clean up resources**, especially when you're done with something like a file, database connection, or memory stream.
-
-### Example:
+## How does using work?
 
 ```csharp
-public class FileLogger : IDisposable
+using System;
+using System.IO;
+
+public sealed class FileLogger : IDisposable
 {
-    private StreamWriter _writer;
+    private readonly StreamWriter writer;
+    private bool disposed;
 
-    public FileLogger(string path)
-    {
-        _writer = new StreamWriter(path);
-    }
+    public FileLogger(string path) => writer = new StreamWriter(path);
 
-    public void Log(string message)
-    {
-        _writer.WriteLine(message);
-    }
+    public void Log(string message) => writer.WriteLine(message);
 
     public void Dispose()
     {
-        _writer?.Dispose(); // Clean up managed resource
-        Console.WriteLine("Dispose called");
+        if (disposed) return;
+        disposed = true;
+        writer.Dispose();
     }
 }
 ```
 
-### Usage:
+Use the logger in a method like this.
 
 ```csharp
 using (var logger = new FileLogger("log.txt"))
 {
-    logger.Log("Hello, world!");
-}
-// Dispose is called automatically at the end of the using block
-```
-
-This is **deterministic**: you know exactly when the cleanup happens.
-
----
-
-## What is `Finalize()`?
-
-The `Finalize()` method is defined in the base `Object` class and is **automatically called by the garbage collector**, *if and only if* you override it using a **destructor syntax** (`~ClassName()`).
-
-You **cannot call it manually**.
-
-### Example:
-
-```csharp
-public class NativeResourceHolder
-{
-    IntPtr unmanagedMemory;
-
-    public NativeResourceHolder()
-    {
-        unmanagedMemory = Marshal.AllocHGlobal(100);
-    }
-
-    ~NativeResourceHolder()
-    {
-        Console.WriteLine("Finalizer called");
-        Marshal.FreeHGlobal(unmanagedMemory);
-    }
+    logger.Log("Order accepted");
 }
 ```
 
-### Usage:
+After successful acquisition, `using` arranges a `finally` that calls `Dispose` on normal exit, return or exception unwinding. A C# 8 `using var` declaration disposes at the end of its enclosing scope. For a resource implementing `IAsyncDisposable`, C# 8 introduced `await using` to await `DisposeAsync` in an async context.
 
-```csharp
-var obj = new NativeResourceHolder();
-// No Dispose, so Finalizer will eventually run... someday...
-obj = null;
-GC.Collect();
-GC.WaitForPendingFinalizers(); // Forcing GC for demo only
-```
+The sealed logger owns a disposable managed object, so it forwards cleanup and needs no finalizer. Repeated disposal is harmless in this single-threaded example. The GC never calls `IDisposable.Dispose` merely because an object became unreachable.
 
-You **don’t know when** `Finalize()` will run — maybe immediately, maybe much later. It's a **safety net**.
+## When would I write a finalizer?
 
----
+Only consider one when the class directly owns a native resource that cannot reasonably be wrapped in a safe handle. C# syntax is `~TypeName()`. The compiler generates the override of `Object.Finalize`. You cannot invoke it directly.
 
-## 🛠 Best Practice: Combine Both (`Dispose` + `Finalize`)
+In the conventional pattern, public `Dispose()` calls `Dispose(true)`, then `GC.SuppressFinalize(this)` after successful cleanup. The finalizer calls `Dispose(false)`. Both paths release directly owned native resources at most once. Only the explicit path disposes managed collaborators. The fallback must tolerate partial construction and must not throw.
 
-If you're dealing with **unmanaged resources**, use **both** in a safe pattern:
+An unreachable finalizable object may stay alive until finalization runs and a later collection reclaims it, assuming it remains unreachable. The runtime chooses the timing. Assigning `null` or calling `GC.Collect()` does not guarantee completed cleanup.
 
-### Example: Proper Disposable Pattern
+**Shutdown differs by runtime.** .NET Framework makes a best effort to run pending finalizers at shutdown. .NET Core and .NET 5+ do not run finalizers as a shutdown step. Use explicit disposal for work such as flushing a log.
 
-```csharp
-public class ResourceHandler : IDisposable
-{
-    private IntPtr _unmanaged;
-    private bool _disposed;
+### Official references
 
-    public ResourceHandler()
-    {
-        _unmanaged = Marshal.AllocHGlobal(100);
-    }
-
-    ~ResourceHandler()
-    {
-        Dispose(false); // called by Finalizer
-    }
-
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this); // Stop finalizer from running
-    }
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (_disposed) return;
-
-        if (disposing)
-        {
-            // dispose managed resources here if any
-        }
-
-        if (_unmanaged != IntPtr.Zero)
-        {
-            Marshal.FreeHGlobal(_unmanaged); // cleanup unmanaged
-            _unmanaged = IntPtr.Zero;
-        }
-
-        _disposed = true;
-    }
-}
-```
-
-✅ `Dispose()` for deterministic cleanup.
-✅ `Finalize()` as a safety net if user forgot to call `Dispose()`.
-
----
-
-## Analogy
-
-* `Dispose()` is like **you turning off the light when you leave the room.**
-* `Finalize()` is like **someone else turning off the light after you’ve left and forgotten.**
-
----
-
-## Summary
-
-| Use Case                                               | Use                        |
-| ------------------------------------------------------ | -------------------------- |
-| Managed resources only (e.g., `List<T>`, `FileStream`) | `Dispose()`                |
-| Unmanaged resources (e.g., native memory, handles)     | `Dispose()` + `Finalize()` |
-| Only as a safety net                                   | `Finalize()`               |
-
----
-
-## .NET Core Bonus: `IAsyncDisposable`
-
-.NET Core adds support for **async resource cleanup** via `IAsyncDisposable`.
-
-```csharp
-public async ValueTask DisposeAsync()
-{
-    await _stream.DisposeAsync(); // for async streams etc.
-}
-```
-
-Use it with `await using`:
-
-```csharp
-await using var resource = new SomeAsyncDisposable();
-```
-
-
+- [Implement a Dispose method - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose)
+- [StreamWriter](https://learn.microsoft.com/en-us/dotnet/api/system.io.streamwriter)
+- [Cleaning up unmanaged resources - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/unmanaged)
+- [Object.Finalize Method (System)](https://learn.microsoft.com/en-us/dotnet/api/system.object.finalize)
+- [Finalizers - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/finalizers)
+- [using statement - ensure the correct use of disposable objects - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using)
+- [Implement a DisposeAsync method - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync)
+- [GC.Collect Method (System)](https://learn.microsoft.com/en-us/dotnet/api/system.gc.collect)
