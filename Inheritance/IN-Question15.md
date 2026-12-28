@@ -144,3 +144,10 @@ In this example, `Car` is composed of an `Engine` and a `Transmission`. `Car` do
   - You need to swap parts of a class easily, making the class more flexible and maintainable.
 
 In general, *composition* is often preferred over *inheritance* because it reduces the risk of creating overly rigid structures, especially when behavior or requirements are likely to change. This design principle is known as **"Favor composition over inheritance"** and can lead to more adaptable and scalable code.
+
+A useful check is whether callers can rely on the full base contract when given the derived object. Sharing implementation alone is insufficient.
+
+### Official references
+
+- [Object-oriented programming - inheritance - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance)
+- [Polymorphism - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/polymorphism)

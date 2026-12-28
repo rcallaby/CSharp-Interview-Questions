@@ -2,145 +2,39 @@
 
 ## Can you explain the difference between an abstract class and an interface in C#?
 
-#### **1. Abstract Class:**
-An abstract class is a blueprint for other classes. It can contain both abstract members (without implementation) and concrete members (with implementation). Abstract classes serve as base classes and are used to provide common functionality to derived classes.
+| Capability | Abstract class | Interface |
+| --- | --- | --- |
+| Inheritance | One direct class base | Can inherit multiple interfaces |
+| State | Instance and static fields | Static fields only |
+| Initialization | Instance and static constructors | No instance constructors |
+| Behavior | Abstract and implemented members | Required members and, since C# 8, default implementations |
+| Access | Class accessibility rules | Public contracts and explicitly scoped members such as private helpers |
 
-**Key Features:**
-- **Inheritance:** Supports single inheritance; a class can inherit from only one abstract class.
-- **Members:** Can include fields, properties, methods, events, and constructors. Both abstract and concrete members are allowed.
-- **Access Modifiers:** Members can have access modifiers (e.g., `public`, `protected`, `private`).
-- **Purpose:** Used when there is a "is-a" relationship and shared implementation logic.
-
-**Syntax Example:**
+For example, an abstract document owns a title and a separate contract supplies printing behavior.
 
 ```csharp
-// Abstract Class Example
-public abstract class Animal
+public abstract class Document
 {
-    // Abstract method (no implementation)
-    public abstract void MakeSound();
-
-    // Concrete method
-    public void Sleep()
-    {
-        Console.WriteLine("Sleeping...");
-    }
+    protected Document(string title) => Title = title;
+    public string Title { get; }
 }
-
-public class Dog : Animal
+public interface IPrintable
 {
-    // Implementing abstract method
-    public override void MakeSound()
-    {
-        Console.WriteLine("Woof! Woof!");
-    }
+    string Title { get; }
+    public void Print() => System.Console.WriteLine(Title);
+}
+public sealed class Memo : Document, IPrintable
+{
+    public Memo() : base("Minutes") { }
 }
 ```
 
-**Usage:**
+On a runtime supporting default interface members, `IPrintable item = new Memo();` followed by `item.Print()` prints `Minutes`. The inherited property satisfies the contract. Calling `new Memo().Print()` directly fails because the default implementation belongs to the interface.
 
-```csharp
-Animal myDog = new Dog();
-myDog.MakeSound();  // Outputs: Woof! Woof!
-myDog.Sleep();      // Outputs: Sleeping...
-```
+### Official references
 
----
-
-#### **2. Interface:**
-An interface defines a contract for classes to implement. It contains only the signatures of methods, properties, events, or indexers without any implementation.
-
-**Key Features:**
-- **Multiple Inheritance:** A class can implement multiple interfaces.
-- **Members:** Cannot include fields or concrete members; all members are implicitly `public` and abstract.
-- **Access Modifiers:** Members cannot have access modifiers; they are always `public`.
-- **Purpose:** Used when there is a "can-do" relationship or when you want to define a strict contract.
-
-**Syntax Example:**
-
-```csharp
-// Interface Example
-public interface IAnimal
-{
-    // Abstract methods
-    void MakeSound();
-    void Sleep();
-}
-
-public class Cat : IAnimal
-{
-    // Implementing interface methods
-    public void MakeSound()
-    {
-        Console.WriteLine("Meow! Meow!");
-    }
-
-    public void Sleep()
-    {
-        Console.WriteLine("Sleeping like a cat...");
-    }
-}
-```
-
-**Usage:**
-
-```csharp
-IAnimal myCat = new Cat();
-myCat.MakeSound();  // Outputs: Meow! Meow!
-myCat.Sleep();      // Outputs: Sleeping like a cat...
-```
-
----
-
-#### **Key Differences**
-
-| Feature                   | Abstract Class                          | Interface                         |
-|---------------------------|-----------------------------------------|-----------------------------------|
-| **Implementation**         | Can include concrete methods and fields. | Cannot include concrete methods or fields. |
-| **Inheritance**            | Single inheritance allowed.            | Multiple inheritance allowed.     |
-| **Access Modifiers**       | Members can have any access modifier.   | All members are implicitly `public`. |
-| **Constructors**           | Can have constructors.                 | Cannot have constructors.         |
-| **Usage Scenario**         | Use for shared behavior or base class.  | Use for defining a contract.      |
-
----
-
-### **Example Combining Both**
-
-```csharp
-// Abstract Class
-public abstract class Vehicle
-{
-    public abstract void Drive();
-    public void Refuel() => Console.WriteLine("Refueling...");
-}
-
-// Interface
-public interface IAdvancedVehicle
-{
-    void SelfPark();
-}
-
-// Concrete Class Implementing Both
-public class Tesla : Vehicle, IAdvancedVehicle
-{
-    public override void Drive()
-    {
-        Console.WriteLine("Driving a Tesla!");
-    }
-
-    public void SelfPark()
-    {
-        Console.WriteLine("Tesla is self-parking...");
-    }
-}
-
-// Usage
-Vehicle myCar = new Tesla();
-myCar.Drive();  // Outputs: Driving a Tesla!
-myCar.Refuel(); // Outputs: Refueling...
-
-IAdvancedVehicle myAdvancedCar = new Tesla();
-myAdvancedCar.SelfPark();  // Outputs: Tesla is self-parking...
-```
-
-This example demonstrates how abstract classes and interfaces can be used together to define rich and reusable behavior.
+- [interface keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface)
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [Explicit Interface Implementation - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/interfaces/explicit-interface-implementation)
+- [The history of C#](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history)
+- [Safely update interfaces using default interface methods - C#](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interface-implementation/default-interface-methods-versions)

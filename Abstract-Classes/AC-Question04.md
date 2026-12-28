@@ -10,7 +10,7 @@ Here is an example implementation of the Factory Method pattern using abstract c
 // Define the abstract Creator class that provides the interface for creating objects
 public abstract class Creator
 {
-    // The factory method that subclasses must implement to create objects
+    // The factory method that concrete descendants must implement or inherit to create objects
     public abstract Product FactoryMethod();
 
     // A method that uses the factory method to create a product
@@ -27,7 +27,7 @@ public abstract class Product
     public abstract string Operation();
 }
 
-// Define concrete Product classes that implement the Product interface
+// Define concrete Product classes that derive from Product and override Operation
 public class ConcreteProductA : Product
 {
     public override string Operation()
@@ -62,11 +62,11 @@ public class ConcreteCreatorB : Creator
 }
 
 ```
-In this implementation, the abstract Creator class defines the factory method FactoryMethod() that subclasses must implement to create Product objects. The Creator class also provides a Operation() method that uses the FactoryMethod() to create a Product object and perform an operation on it.
+In this implementation, the abstract Creator class defines the factory method FactoryMethod() that concrete descendants must implement or inherit to create Product objects. The Creator class also provides an Operation() method that uses the FactoryMethod() to create a Product object and perform an operation on it.
 
 The abstract Product class defines the interface for the objects to be created by the factory method.
 
-The concrete Product classes ConcreteProductA and ConcreteProductB implement the Product interface and define the actual behavior of the objects to be created.
+The concrete Product classes ConcreteProductA and ConcreteProductB derive from Product and override Operation and define the actual behavior of the objects to be created.
 
 The concrete Creator classes ConcreteCreatorA and ConcreteCreatorB implement the FactoryMethod() to create different types of Product objects. By implementing the FactoryMethod() in each subclass, the type of Product created can be changed without modifying the Creator class.
 
@@ -83,3 +83,11 @@ creator.Operation();  // Output: ConcreteProductB operation.
 
 ```
 In this usage example, the Creator object is created as either a ConcreteCreatorA or a ConcreteCreatorB, and the Operation() method is called on it to create a Product object and perform an operation on it. The type of Product created depends on the FactoryMethod() implemented in the concrete Creator subclass.
+
+
+The creator selects a product through a virtual call to the abstract factory method. Each concrete creator must supply or inherit a valid override.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

@@ -2,68 +2,23 @@
 
 ## What is the difference between single inheritance and multiple inheritance in C#?
 
-In object-oriented programming, inheritance is a mechanism that allows a new class (the derived or subclass) to inherit properties and behaviors (fields and methods) from an existing class (the base or superclass). C# supports both single inheritance and multiple inheritance, and each has its own characteristics.
-
-Single Inheritance:
-In single inheritance, a class can inherit from only one base class. This promotes a simpler and more straightforward class hierarchy.
+A class may have one direct base class and implement several interfaces. An interface can itself inherit several interfaces. This lets unrelated types share contracts without combining the instance state and constructors of multiple base classes.
 
 ```csharp
-// Base class
-class Animal
+public class Device { }
+public interface IScan { void Scan(); }
+public interface IPrint { void Print(); }
+public interface ICopier : IScan, IPrint { }
+public class Copier : Device, ICopier
 {
-    public void Eat()
-    {
-        Console.WriteLine("Animal is eating.");
-    }
+    public void Scan() { }
+    public void Print() { }
 }
-
-// Derived class inheriting from a single base class
-class Dog : Animal
-{
-    public void Bark()
-    {
-        Console.WriteLine("Dog is barking.");
-    }
-}
-
-
 ```
-In this example, the class Dog inherits from the single base class Animal. It can access the Eat method from the base class and also has its own method Bark.
 
-Multiple Inheritance:
-Multiple inheritance allows a class to inherit from more than one base class. However, C# does not support multiple inheritance of classes (i.e., inheriting from multiple classes). Instead, it supports multiple inheritance through interfaces.
+The base class comes first. `Copier` must satisfy both inherited interface requirements.
 
-```
-// First base interface
-interface IDriveable
-{
-    void Drive();
-}
+### Official references
 
-// Second base interface
-interface IFlyable
-{
-    void Fly();
-}
-
-// Derived class implementing multiple interfaces
-class FlyingCar : IDriveable, IFlyable
-{
-    public void Drive()
-    {
-        Console.WriteLine("Flying car is being driven on the road.");
-    }
-
-    public void Fly()
-    {
-        Console.WriteLine("Flying car is taking off and flying.");
-    }
-}
-
-
-```
-In this example, the class FlyingCar implements both the IDriveable and IFlyable interfaces, effectively achieving a form of multiple inheritance. It can access the methods defined in both interfaces.
-
-It's important to note that C# interfaces provide a way to achieve the benefits of multiple inheritance while avoiding some of the complexities and ambiguities associated with traditional multiple inheritance in other languages like C++.
-
-In summary, single inheritance involves a class inheriting from a single base class, while multiple inheritance can be achieved in C# through interfaces, allowing a class to inherit from multiple interfaces.
+- [interface keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface)
+- [Classes - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)

@@ -50,3 +50,10 @@ This is a method in the sealed class.
 ```
 Remember that using sealed classes is optional, and it's mostly a design decision. If you create a class with the intent of preventing inheritance, you can mark it as sealed. Otherwise, most classes in C# are not sealed, allowing them to be extended and used as base classes for other classes.
 
+
+
+The rejected subclass declaration above is a negative example. Omit it when running the construction example.
+
+### Official references
+
+- [sealed modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/sealed)

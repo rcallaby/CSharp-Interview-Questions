@@ -53,3 +53,11 @@ In this design, we have separated the responsibilities of drawing, moving, and r
 By using abstract classes, we define a common interface (in this case, the Draw method) for the various shape-related classes. This allows us to ensure consistent behavior across different shapes while still adhering to the principle of single responsibility.
 
 Remember, the Single Responsibility Principle helps create more maintainable code by reducing the impact of changes and improving the clarity of class responsibilities.
+
+
+Each concrete shape must implement the remaining abstract drawing method. Whether drawing and movement should change independently is a separate design decision.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

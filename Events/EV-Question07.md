@@ -2,121 +2,39 @@
 
 ## How to use Delegates with Events? 
 
-In C#, delegates and events are used together to implement the Observer design pattern, which allows one object (the publisher) to notify other objects (the subscribers) when something of interest happens. Delegates are function pointers that allow you to reference methods, and events provide a layer of encapsulation and safety for working with delegates.
+With `EventHandler<TEventArgs>`, the delegate signature already includes a sender and typed data. A custom delegate declaration is optional.
 
-Let's go through a step-by-step guide on how to use delegates with events with an example:
-
-Step 1: Declare a Delegate
-First, you need to declare a delegate that specifies the method signature of the event handlers. The delegate acts as a contract for the methods that can be subscribed to the event.
-
-```
-public delegate void EventHandlerDelegate(string message);
-
-```
-
-Step 2: Declare an Event
-After declaring the delegate, you can declare an event based on that delegate inside a class. The event provides an interface for adding and removing event handlers and ensures that only the owning class can raise the event.
-
-```
-public class EventPublisher
-{
-    public event EventHandlerDelegate EventOccurred;
-}
-
-```
-
-Step 3: Raise the Event
-In your publisher class, whenever an event occurs that you want to notify subscribers about, you can raise the event. It's common to create a method that raises the event.
-
-```
-public class EventPublisher
-{
-    public event EventHandlerDelegate EventOccurred;
-
-    public void RaiseEvent(string message)
-    {
-        if (EventOccurred != null)
-        {
-            EventOccurred(message);
-        }
-    }
-}
-
-```
-Step 4: Subscribe to the Event
-In your subscriber classes, you can subscribe to the event by providing a method that matches the delegate's signature. This method will be called when the event is raised.
-
-```
-public class EventSubscriber
-{
-    public void HandleEvent(string message)
-    {
-        Console.WriteLine("EventSubscriber: Event occurred with message - " + message);
-    }
-}
-
-
-```
-Step 5: Putting It All Together
-Now, let's put everything together and demonstrate how to use delegates with events:
-
-```
+```csharp
+#nullable enable
 using System;
-
-public delegate void EventHandlerDelegate(string message);
-
-public class EventPublisher
+public sealed class ProgressEventArgs : EventArgs
 {
-    public event EventHandlerDelegate EventOccurred;
-
-    public void RaiseEvent(string message)
+    public ProgressEventArgs(int percent) => Percent = percent;
+    public int Percent { get; }
+}
+public sealed class Job
+{
+    public event EventHandler<ProgressEventArgs>? Progress;
+    public void Report(int percent) =>
+        Progress?.Invoke(this, new ProgressEventArgs(percent));
+}
+public static class Observer
+{
+    public static void Watch(Job job)
     {
-        if (EventOccurred != null)
-        {
-            EventOccurred(message);
-        }
+        EventHandler<ProgressEventArgs> show =
+            (sender, e) => Console.WriteLine(e.Percent);
+        job.Progress += show;
+        try { job.Report(50); }
+        finally { job.Progress -= show; }
     }
 }
-
-public class EventSubscriber
-{
-    public void HandleEvent(string message)
-    {
-        Console.WriteLine("EventSubscriber: Event occurred with message - " + message);
-    }
-}
-
-public class Program
-{
-    static void Main()
-    {
-        EventPublisher publisher = new EventPublisher();
-        EventSubscriber subscriber1 = new EventSubscriber();
-        EventSubscriber subscriber2 = new EventSubscriber();
-
-        // Subscribe to the event
-        publisher.EventOccurred += subscriber1.HandleEvent;
-        publisher.EventOccurred += subscriber2.HandleEvent;
-
-        // Raise the event
-        publisher.RaiseEvent("Hello, delegates and events!");
-
-        // Unsubscribe from the event
-        publisher.EventOccurred -= subscriber2.HandleEvent;
-
-        // Raise the event again
-        publisher.RaiseEvent("Event again!");
-
-        // Output:
-        // EventSubscriber: Event occurred with message - Hello, delegates and events!
-        // EventSubscriber: Event occurred with message - Hello, delegates and events!
-        // EventSubscriber: Event occurred with message - Event again!
-    }
-}
-
-
 ```
 
-In this example, the EventPublisher class has an event called EventOccurred, and the EventSubscriber class has a method called HandleEvent, which matches the delegate's signature. When the RaiseEvent method is called on the EventPublisher, both subscriber methods are called, and they receive the message passed in the event.
+`Observer.Watch(new Job())` prints 50. The publisher decides when to notify. The observer owns its subscription lifetime.
 
-Remember that events provide a layer of encapsulation and safety by not allowing direct access to the delegate from outside the owning class. Instead, outside classes can only subscribe and unsubscribe from the event, which helps maintain better control over event handling and prevents accidental removal of event handlers by unrelated code.
+### Official references
+
+- [The `event` keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/event)
+- [How to subscribe to and unsubscribe from events - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/events/how-to-subscribe-to-and-unsubscribe-from-events)
+- [How to raise base class events in derived classes - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/events/how-to-raise-base-class-events-in-derived-classes)

@@ -2,14 +2,18 @@
 
 ## Can you give an example of how to declare a sealed class in C#?
 
-Here's an example of how to declare a sealed class in C#:
+Place `sealed` before `class`. A sealed type can implement interfaces and derive from an unsealed base.
 
-```
-public sealed class MySealedClass
+```csharp
+public interface IClock { System.DateTime Now { get; } }
+public sealed class UtcClock : IClock
 {
-    // class members
+    public System.DateTime Now => System.DateTime.UtcNow;
 }
 ```
-In this example, MySealedClass is a sealed class. The sealed keyword is used to indicate that the class cannot be inherited by other classes. This means that you cannot create a subclass or derived class from this class.
 
-By sealing a class, you ensure that the implementation of the class is final and cannot be changed by other classes. This can be useful for security reasons, or to ensure that the behavior of the class remains consistent and predictable.
+A caller can still substitute a different implementation of `IClock`.
+
+### Official references
+
+- [sealed modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/sealed)

@@ -2,22 +2,27 @@
 
 ## Can you explain the difference between a generic class and a class that uses a generic type as a parameter?
 
-A generic class is a class that is defined with one or more type parameters, which can be used to specify the type of objects that the class will operate on. The type parameters are placeholders for actual types that will be specified when objects of the class are created. For example, in Java, a generic class might be defined like this:
+A generic class declares a type parameter. A non-generic class can use a closed generic type in a method signature without introducing any parameter of its own.
 
 ```csharp
-public class MyGenericClass<T> {
-    // ...
+public class Store<T>
+{
+    private readonly System.Collections.Generic.List<T> items =
+        new System.Collections.Generic.List<T>();
+    public void Add(T item) => items.Add(item);
 }
-
+public class DirectoryPrinter
+{
+    public void Print(System.Collections.Generic.IEnumerable<string> names)
+    {
+        foreach (string name in names) System.Console.WriteLine(name);
+    }
+}
 ```
-In this example, the type parameter T can be used within the class to represent the actual type that will be specified when objects of the class are created. For example, MyGenericClass<String> would create objects of the class that operate on String objects.
 
-On the other hand, a class that uses a generic type as a parameter is a class that takes a generic type as an argument when it is constructed or used. This type parameter is typically used to define the type of objects that the class will operate on or to parameterize some other behavior of the class. For example, in Java, a List is a class that uses a generic type as a parameter:
+`Store<int>` and `Store<string>` are different constructed types. `DirectoryPrinter` has one fixed signature. It accepts any implementation of `IEnumerable<string>`.
 
-```csharp
-List<String> myStringList = new ArrayList<String>();
+### Official references
 
-```
-In this example, the List class takes a type parameter String, which specifies that the list will only contain String objects. The ArrayList is a specific implementation of the List interface that uses an array to store its elements.
-
-In summary, a generic class is a class that is defined with one or more type parameters, while a class that uses a generic type as a parameter is a class that takes a generic type as an argument when it is constructed or used.
+- [Generic types and methods - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics)
+- [Covariance and Contravariance - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/covariance-contravariance/)

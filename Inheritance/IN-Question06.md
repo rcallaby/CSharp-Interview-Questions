@@ -2,33 +2,23 @@
 
 ## How can you use the "base" keyword in C# to call the base class constructor?
 
-In C#, you can use the base keyword to call the constructor of a base class from a derived class. Here is the syntax for using the base keyword to call a base class constructor:
+Write `: base(arguments)` after the constructor parameter list and before its body. The base constructor body runs before the derived constructor body.
 
-```
-public class DerivedClass : BaseClass
+```csharp
+public class Item
 {
-    public DerivedClass(args) : base(args)
-    {
-        // constructor body
-    }
+    public string Name { get; }
+    protected Item(string name) => Name = name;
 }
-
-```
-In this example, DerivedClass is derived from BaseClass, and the constructor of DerivedClass is calling the constructor of BaseClass using the base keyword.
-
-Note that the base(args) call must be the first statement in the derived class constructor. This is because the base class constructor needs to be called before any other initialization can be done in the derived class constructor.
-
-You can also use the base keyword to call methods and access properties of the base class from the derived class. For example:
-
-```
-public class DerivedClass : BaseClass
+public class Book : Item
 {
-    public DerivedClass(args)
-    {
-        base.MethodInBaseClass();
-        int value = base.PropertyInBaseClass;
-    }
+    public Book(string title) : base(title) { }
 }
-
 ```
-In this example, MethodInBaseClass() is a method defined in BaseClass, and PropertyInBaseClass is a property defined in BaseClass. The base keyword is used to access these members from the derived class.
+
+Without an explicit initializer, an ordinary derived class constructor implicitly calls `base()`. Here that would fail because `Item` requires a name.
+
+### Official references
+
+- [The base keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/base)
+- [Classes - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)

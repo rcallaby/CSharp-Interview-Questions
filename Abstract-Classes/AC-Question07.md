@@ -4,7 +4,7 @@
 
 The Liskov Substitution Principle (LSP) is a fundamental principle of object-oriented programming that states that objects of a superclass should be able to be replaced with objects of its subclasses without affecting the correctness of the program. In other words, if a program is designed to work with a superclass object, it should also work with any of its subclasses.
 
-In C#, abstract classes are often used to implement Liskov Substitution. Abstract classes are classes that cannot be instantiated, but instead serve as a template for other classes to inherit from. When a class inherits from an abstract class, it must provide implementations for all of the abstract methods declared in the abstract class. This ensures that any object created from the subclass can be substituted for an object of the superclass, without affecting the correctness of the program.
+Abstract classes can define a common contract. A concrete descendant must have implementations for the remaining abstract members. An intermediate abstract class can defer an implementation.
 
 For example, consider a program that uses a superclass called "Animal" to represent different types of animals, with a method called "MakeSound" that all animals should implement. We can use an abstract class to define the Animal class and make the MakeSound method abstract, like so:
 
@@ -56,3 +56,10 @@ bird.MakeSound(); // prints "Chirp"
 
 ```
 This demonstrates the Liskov Substitution Principle, because we can use objects of the subclass types (Cat, Dog, Bird) in place of the superclass type (Animal), without affecting the correctness of the program.
+
+A matching override signature satisfies the compiler. Behavioral substitutability also requires preserving the promises of the base operation.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

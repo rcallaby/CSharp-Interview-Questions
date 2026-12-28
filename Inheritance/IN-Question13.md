@@ -2,53 +2,30 @@
 
 ## Can you discuss the differences between virtual methods and abstract methods in C#, and when each should be used?
 
-In C#, both virtual and abstract methods are used for defining methods that can be overridden by derived classes. However, there are some differences between the two.
-
-+ Virtual Methods:
-A virtual method is a method that can be overridden in a derived class. It provides a default implementation of a method that can be replaced with a derived class-specific implementation. The virtual keyword is used to define a virtual method.
-
-Example:
+A virtual class method supplies a default implementation. An abstract class method has no body and is implicitly virtual. An intermediate abstract class can defer implementation. A concrete descendant needs an implementation for every remaining abstract member.
 
 ```csharp
-public class MyBaseClass
+public abstract class Exporter
 {
-   public virtual void MyVirtualMethod()
-   {
-      Console.WriteLine("This is the base class virtual method.");
-   }
+    public virtual string Format() => "text";
+    public abstract string Export();
 }
-
-public class MyDerivedClass : MyBaseClass
+public abstract class Structured : Exporter
 {
-   public override void MyVirtualMethod()
-   {
-      Console.WriteLine("This is the derived class override of the virtual method.");
-   }
+    public abstract override string Format();
 }
-
+public class JsonExporter : Structured
+{
+    public sealed override string Format() => "json";
+    public override string Export() => "{}";
+}
 ```
-+ Abstract Methods:
-An abstract method is a method that does not have a default implementation in the base class and must be implemented by any derived class. Abstract methods are defined using the abstract keyword and must be implemented by the derived classes. Abstract methods are used to define a common interface or contract that derived classes must implement.
 
-Example:
+`Structured` makes `Format` abstract again. `JsonExporter` closes that override chain. Since C# 9 on supporting runtimes, an overriding class method may return a more specific reference type. Changing the parameter types creates a different signature.
 
-```csharp
-public abstract class MyBaseClass
-{
-   public abstract void MyAbstractMethod();
-}
+### Official references
 
-public class MyDerivedClass : MyBaseClass
-{
-   public override void MyAbstractMethod()
-   {
-      Console.WriteLine("This is the derived class implementation of the abstract method.");
-   }
-}
-
-```
-+ When to use virtual methods:
-Virtual methods are useful when you want to provide a default implementation of a method that can be overridden by a derived class. Virtual methods are often used in base classes to provide a default behavior that can be customized in the derived classes.
-
-+ When to use abstract methods:
-Abstract methods are useful when you want to define a common interface or contract that derived classes must implement. Abstract methods are often used in abstract classes and interfaces to define the behavior that must be implemented by the derived classes. Abstract methods are also useful when you want to ensure that the derived classes implement a specific behavior or functionality.
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)
+- [sealed modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/sealed)
+- [The history of C#](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history)

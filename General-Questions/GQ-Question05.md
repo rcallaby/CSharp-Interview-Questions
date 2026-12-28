@@ -2,9 +2,9 @@
 
 ## What is an abstract class in C# and when is it used?
 
-In C#, an abstract class is a class that cannot be instantiated directly and must be inherited by a subclass. It is a way to provide a common interface and shared implementation for a group of related classes, while also allowing for individual implementation in each subclass.
+An abstract class defines a base that cannot be instantiated directly. It may combine state and shared behavior with abstract members.
 
-An abstract class is defined using the abstract keyword before the class keyword. It can have abstract methods, which are declared without implementation, as well as non-abstract methods with implementation. Subclasses that inherit from the abstract class must implement all abstract methods or else they will also be abstract.
+An intermediate class can defer remaining abstract members by declaring itself `abstract`. A concrete class needs a valid implementation for each one.
 
 Here is an example of an abstract class in C#:
 
@@ -38,6 +38,11 @@ public class Rectangle : Shape
 }
 
 ```
-In this example, Shape is an abstract class that defines the common interface for shapes, while Rectangle is a concrete subclass that provides its own implementation for the abstract methods. By defining Shape as an abstract class, we can ensure that any subclass of Shape must implement the GetArea and GetPerimeter methods.
+`Rectangle` implements both required operations from `Shape`. Its descendants may reuse those implementations.
 
 Abstract classes are useful when you want to define a common interface and shared implementation for a group of related classes, but you also want to allow for individual implementation in each subclass. They are commonly used in frameworks and APIs to define a base class that provides common functionality for a set of related classes.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

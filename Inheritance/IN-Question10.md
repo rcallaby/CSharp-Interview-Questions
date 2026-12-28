@@ -43,3 +43,11 @@ shape2.Draw(); // Output: "Drawing a circle."
 In the above code, shape1 is an instance of the Shape class, so calling Draw() will invoke the method in the Shape class. However, shape2 is an instance of the Circle class, so calling Draw() will invoke the overridden method in the Circle class.
 
 This is an example of dynamic dispatch using inheritance and polymorphism in C#. The appropriate method is selected at runtime based on the actual type of the object, allowing for flexible and extensible code.
+
+
+For an ordinary statically typed call, overloading selects a signature first. Dispatch can then choose an override of that signature. A hidden method cannot replace this override.
+
+### Official references
+
+- [Polymorphism - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/polymorphism)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

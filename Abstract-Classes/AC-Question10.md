@@ -40,7 +40,7 @@ Define a context class that uses the Strategy objects. The context class should 
 ```
 public class Context
 {
-    private Strategy _strategy;
+    private Strategy _strategy = new ConcreteStrategyA();
 
     public void SetStrategy(Strategy strategy)
     {
@@ -67,3 +67,11 @@ context.ExecuteAlgorithm(); // executes algorithm B
 
 ```
 In this example, the abstract base class Strategy defines the common interface for all the algorithms in the family, while the concrete subclasses ConcreteStrategyA and ConcreteStrategyB provide specific implementations of the algorithms. The context class Context uses the Strategy objects to execute the algorithms at runtime, and the client code can switch between different algorithms by setting the appropriate Strategy object using the SetStrategy method.
+
+
+The context can invoke the abstract algorithm through its base reference. The concrete strategy supplies the override.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

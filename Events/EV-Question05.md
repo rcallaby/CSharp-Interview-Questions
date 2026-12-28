@@ -2,82 +2,26 @@
 
 ## Can you explain the difference between an event and a delegate in C#?
 
-In C#, both events and delegates are important concepts related to handling and raising events, but they serve slightly different purposes. Let's delve into the differences between events and delegates with examples.
+Anyone holding a delegate can invoke it. A public writable delegate field also allows callers to replace all handlers. A public event restricts callers to adding and removing handlers.
 
-### Delegates:
-
-A delegate is a type that defines a method signature, allowing you to encapsulate a reference to a method and invoke it through the delegate. Delegates are often used to create callback mechanisms, where a method can be passed around and executed by other parts of the code.
-
-Here's a basic example of using a delegate:
-
-```
-public delegate void MyDelegate(string message);
-
-public class MyClass
+```csharp
+#nullable enable
+public sealed class Channel
 {
-    public void PrintMessage(string message)
+    private System.Action? listeners;
+    public event System.Action Received
     {
-        Console.WriteLine(message);
+        add => listeners += value;
+        remove => listeners -= value;
     }
-}
-
-class Program
-{
-    static void Main()
-    {
-        MyClass myObj = new MyClass();
-        MyDelegate myDelegate = myObj.PrintMessage;
-
-        myDelegate("Hello, delegates!");
-    }
+    public void Publish() => listeners?.Invoke();
 }
 ```
-In this example, MyDelegate is defined as a delegate type that takes a string parameter. An instance of MyClass is created, and the PrintMessage method is assigned to the delegate. Later, the delegate is invoked with a message, leading to the execution of the PrintMessage method.
 
-### Events:
+Custom accessors have no automatic event backing field. This single-threaded example invokes `listeners`. A concurrent implementation would need to coordinate updates. A field-like event is simpler for normal subscription storage.
 
-An event is a mechanism for one class (the publisher or sender) to notify other classes (subscribers or listeners) when something of interest happens. Events are based on delegates but provide a level of encapsulation and control over how subscribers can interact with the event.
+### Official references
 
-Here's an example of using an event:
-
-```
-public class EventPublisher
-{
-    public event EventHandler SomethingHappened;
-
-    public void DoSomething()
-    {
-        Console.WriteLine("Something is happening...");
-        OnSomethingHappened();
-    }
-
-    protected virtual void OnSomethingHappened()
-    {
-        SomethingHappened?.Invoke(this, EventArgs.Empty);
-    }
-}
-
-public class EventSubscriber
-{
-    public void HandleEvent(object sender, EventArgs e)
-    {
-        Console.WriteLine("Event handled by subscriber");
-    }
-}
-
-class Program
-{
-    static void Main()
-    {
-        EventPublisher publisher = new EventPublisher();
-        EventSubscriber subscriber = new EventSubscriber();
-
-        publisher.SomethingHappened += subscriber.HandleEvent;
-
-        publisher.DoSomething();
-    }
-}
-```
-In this example, EventPublisher defines an event called SomethingHappened. When the DoSomething method is called, it invokes the event, notifying any subscribed event handlers. The EventSubscriber class has a method HandleEvent that is assigned to the event handler. When DoSomething is called, the subscriber's event handler method is executed.
-
-In summary, delegates are about method references and can be used for general-purpose callback mechanisms, while events build upon delegates to provide a structured way to handle notifications and interactions between different parts of a program.
+- [The `event` keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/event)
+- [Delegates - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)
+- [Classes - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)

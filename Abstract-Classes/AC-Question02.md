@@ -79,3 +79,11 @@ ConcreteClassB.Operation2
 
 ```
 In this way, the Template Method design pattern can be implemented using abstract classes in C#.
+
+
+The nonvirtual template fixes the order for calls through the base type. The two abstract hooks dispatch to the concrete overrides.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

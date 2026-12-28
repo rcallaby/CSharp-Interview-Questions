@@ -2,7 +2,7 @@
 
 ## Can you give an example of inheritance in C#?
 
-In C#, inheritance allows you to define a new class based on an existing class. The new class will inherit all the members of the existing class (fields, properties, methods, etc.) and can also add its own members.
+A derived class can reuse accessible base members and add members of its own. Constructors and finalizers are excluded from inheritance. Private base fields remain accessible to the base implementation.
 
 Here is an example of inheritance in C#:
 
@@ -28,6 +28,11 @@ public class Cat : Animal
     }
 }
 
+```
+
+Inside a method in the same project
+
+```csharp
 // usage
 Cat cat = new Cat();
 cat.Name = "Fluffy";
@@ -39,3 +44,8 @@ cat.Meow(); // output: "The cat is meowing."
 In this example, the Cat class is a derived class of the Animal class. The Cat class inherits the Name and Age properties, as well as the Eat() method from the Animal class. It also has its own Meow() method that is specific to cats.
 
 When an instance of the Cat class is created, it can access both the inherited members from the Animal class and its own members, as shown in the usage section.
+
+### Official references
+
+- [Classes - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)
+- [Object-oriented programming - inheritance - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance)

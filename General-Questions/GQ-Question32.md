@@ -2,7 +2,7 @@
 
 ## Can you please describe the features of C# and the CLR in the .Net framework?
 
-C# is a modern, object-oriented programming language designed for building applications that run on the .NET Framework. Its features are deeply integrated with the Common Language Runtime (CLR), which provides the execution environment for .NET programs. Below is a structured overview of C# and the CLR with technical insights and examples to showcase their capabilities:
+C# targets both .NET Framework and modern .NET. The examples below illustrate language features and runtime services. Framework-specific behavior is identified separately.
 
 ---
 
@@ -28,9 +28,14 @@ public class Dog : Animal
     }
 }
 
+```
+
+Inside a method in the same project
+
+```csharp
 // Usage
 Animal animal = new Dog();
-animal.Speak(); // Output: Dog barks
+animal.Speak(); // Dog barks, because Dog overrides the virtual Animal.Speak method
 ```
 
 #### 2. **Strongly Typed Language**
@@ -42,24 +47,16 @@ int num = 10; // Strongly typed
 ```
 
 #### 3. **Automatic Memory Management**
-C# leverages garbage collection in the CLR for efficient memory management, reducing the risk of memory leaks.
+The runtime tracks reachable managed objects. Resource ownership is a separate concern.
 
 ```csharp
-using System;
-
-public class Demo
+using (var reader = System.IO.File.OpenText("notes.txt"))
 {
-    ~Demo()
-    {
-        Console.WriteLine("Destructor called. Resources cleaned up.");
-    }
+    Console.WriteLine(reader.ReadLine());
 }
-
-// Usage
-var demo = new Demo();
-demo = null;
-GC.Collect(); // Forces garbage collection
 ```
+
+Assuming the file opens, leaving this block disposes the reader and closes its file even if reading throws. Managed memory can be reclaimed later. Clearing a variable only removes one reference. `GC.Collect()` neither calls `Dispose` nor waits for all finalizers. A class that only owns this reader needs no custom finalizer.
 
 #### 4. **LINQ (Language Integrated Query)**
 C# allows querying of data collections using SQL-like syntax.
@@ -90,7 +87,7 @@ await FetchData();
 ```
 
 #### 6. **Generics**
-Generics allow creating reusable classes and methods that work with any data type.
+Generic classes and methods accept permitted type arguments that satisfy their declared constraints. A `where T : System.IComparable<T>` constraint, for example, lets the body call `CompareTo`.
 
 ```csharp
 public class Box<T>
@@ -98,6 +95,11 @@ public class Box<T>
     public T Value { get; set; }
 }
 
+```
+
+Inside a method in the same project
+
+```csharp
 Box<int> intBox = new Box<int> { Value = 10 };
 Console.WriteLine(intBox.Value); // Output: 10
 ```
@@ -136,16 +138,18 @@ string b = "Hello"; // CTS equivalent: System.String
 ```
 
 #### 2. **Garbage Collection**
-CLR automatically handles memory allocation and deallocation.
+The GC traces references from roots such as live locals and static fields. Unreachable objects become candidates for reclamation, subject to finalization. A long-lived publisher can keep a subscriber reachable through an event handler. Unsubscribe when the subscription should end.
+
+Small objects typically start in generation 0. Survivors may move to generation 1 and then 2. A generation 2 collection includes younger generations and the large object heap. Collections can compact memory, so object addresses can change. The GC does not directly release raw native allocations or operating system handles.
 
 #### 3. **Just-In-Time (JIT) Compilation**
-Converts Intermediate Language (IL) code to machine code at runtime for optimized execution.
+The Framework CLR can compile IL to native instructions on demand or use precompiled native images. Modern .NET also supports Native AOT on selected targets.
 
 #### 4. **Code Access Security (CAS)**
-The CLR enforces security policies to ensure safe code execution.
+CAS is a legacy .NET Framework mechanism. Modern .NET does not enforce CAS policy. Use OS process isolation and appropriate permissions for untrusted code.
 
 #### 5. **Interoperability**
-Allows calling unmanaged code (e.g., C/C++) through Platform Invocation Services (P/Invoke).
+P/Invoke calls native exports. This example requires Windows and the System.Runtime.InteropServices namespace.
 
 ```csharp
 [DllImport("user32.dll", CharSet = CharSet.Auto)]
@@ -190,3 +194,16 @@ The CLR allows multiple languages (C#, VB.NET, F#, etc.) to coexist and interope
 ### **Conclusion**
 
 C# is a feature-rich language that integrates deeply with the CLR to provide a robust platform for building scalable and secure applications. Understanding these features with practical examples will demonstrate your technical acumen in an interview.
+
+### Official references
+
+- [Fundamentals of garbage collection - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals)
+- [File.OpenText(String) Method (System.IO)](https://learn.microsoft.com/en-us/dotnet/api/system.io.file.opentext)
+- [GC.Collect Method (System)](https://learn.microsoft.com/en-us/dotnet/api/system.gc.collect)
+- [How to subscribe to and unsubscribe from events - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/events/how-to-subscribe-to-and-unsubscribe-from-events)
+- [using statement - ensure the correct use of disposable objects - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using)
+- [Finalizers - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/finalizers)
+- [.NET Framework technologies unavailable on .NET 6+](https://learn.microsoft.com/en-us/dotnet/core/porting/net-framework-tech-unavailable)
+- [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)
+- [Constraints on type parameters - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)
