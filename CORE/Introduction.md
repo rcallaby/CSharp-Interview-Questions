@@ -1,20 +1,20 @@
 # Summary: .NET Core Interview Questions in the Context of C# Development
 
-When preparing for a C# technical interview, a solid understanding of .NET Core is essential. As the modern, cross-platform successor to the traditional .NET Framework, .NET Core plays a foundational role in contemporary C# application development. It is now part of the unified platform known simply as **.NET** (from .NET 5 onward), which consolidates .NET Core, .NET Framework, and Xamarin under a single development model.
+Modern .NET continues .NET Core under the .NET name from version 5 onward. .NET Framework remains a separate Windows implementation. A shared platform name does not imply a single execution engine.
 
 The core distinction between **.NET Core** and the **.NET Framework** lies in flexibility, performance, and cross-platform capabilities. Unlike the Windows-only .NET Framework, .NET Core is platform-agnostic and open-source, allowing developers to build and deploy applications across Windows, macOS, and Linux. Understanding these differences is critical during interviews, especially for backend or full-stack roles involving ASP.NET Core.
 
-Many interview questions aim to explore a candidate’s knowledge of these core differences. For instance, one foundational question focuses on **.NET Core vs. .NET Standard**. .NET Standard is not a runtime but a specification that ensures compatibility across .NET implementations, such as .NET Framework and .NET Core. Candidates are expected to demonstrate when and why to target one over the other—typically choosing .NET Core for active development and .NET Standard for libraries intended to be shared across runtimes.
+**.NET Standard** specifies APIs shared by compatible implementations. Choose a modern .NET target for new applications and consider .NET Standard 2.0 for a library that must also run on compatible .NET Framework versions.
 
 Another important concept is the **dependency injection (DI)** model in .NET Core, which is built into the framework by default. In contrast to .NET Framework, where DI must be manually integrated via third-party libraries like Autofac or Unity, .NET Core simplifies service management through its built-in `IServiceCollection` and `IServiceProvider`. This feature is central to ASP.NET Core and is often assessed in architectural or design-pattern questions.
 
 Middleware is another topic where .NET Core differentiates itself. Unlike the old pipeline model of HttpModules and HttpHandlers in the .NET Framework, **middleware in .NET Core** is modular, composable, and linear. Candidates are frequently asked to describe how middleware components are used in the request pipeline to manage tasks like logging, authentication, and routing.
 
-Understanding how .NET Core manages **cross-platform runtime behavior** is also essential. The runtime uses Runtime Identifiers (RIDs) and supports deployment via portable and self-contained models. Candidates may be asked to explain the **CoreCLR runtime**, which supports Just-In-Time (JIT) and Ahead-of-Time (AOT) compilation and provides better performance and resource usage compared to the older CLR in .NET Framework.
+For deployment, distinguish **framework-dependent** apps from **self-contained** apps that carry their runtime. A runtime identifier such as `win-x64` selects a target. It does not select Native AOT. CoreCLR commonly JIT-compiles methods, ReadyToRun can supply precompiled code, and Native AOT publishes native code with runtime support including GC.
 
 Modern ASP.NET Core applications use `appsettings.json` and environment variables for configuration, replacing the rigid and centralized `web.config`. This decoupled configuration system, along with dependency injection, gives developers fine-grained control over environment-specific behavior.
 
-From a performance perspective, .NET Core includes significant enhancements in memory management, garbage collection, and startup performance. The garbage collector (GC) in CoreCLR has been optimized for server-side performance, offering features like background GC and workstation GC modes.
+**Workstation and server GC** are two collector configurations. Background collection is a separate option for generation 2 that allows younger generations to be collected while it runs. .NET Framework 4 supported background workstation GC and 4.5 added background server GC. Both configurations are also available on modern CoreCLR.
 
 Interviewers also often assess familiarity with performance-focused features like `Span<T>` and `Memory<T>`, which enable low-allocation, high-performance memory access—especially relevant in high-throughput systems like APIs or real-time applications.
 
@@ -29,7 +29,15 @@ In summary, these interview questions collectively probe a candidate's understan
 
 - [Question 01 - Please explain the differences between .Net and the .Net Framework?](https://github.com/rcallaby/CSharp-Interview-Questions/blob/main/CORE/CO-Question01.md)
 - [Question 02 - Please tell me what is included in .Net and the reasons why some components aren't included in .Net Core](https://github.com/rcallaby/CSharp-Interview-Questions/blob/main/CORE/CO-Question02.md)
-- [Question 03 - Explain the difference between CoreCLR and .NEt CLR?](https://github.com/rcallaby/CSharp-Interview-Questions/blob/main/CORE/CO-Question03.md)
-- [Question 04 - Explain the difference between Finalize vs Dispose in .Net CORE?](https://github.com/rcallaby/CSharp-Interview-Questions/blob/main/CORE/CO-Question04.md)
-- [Question 05 - Explain the benefits of using Just In Time compliation in .Net Core?](https://github.com/rcallaby/CSharp-Interview-Questions/blob/main/CORE/CO-Question05.md)
+- [Question 03 - How does CoreCLR differ from the .NET Framework CLR?](CO-Question03.md)
+- [Question 04 - How do finalization and disposal differ?](CO-Question04.md)
+- [Question 05 - What are the benefits of JIT compilation?](CO-Question05.md)
 
+### Official references
+
+- [.NET Standard overview - .NET](https://learn.microsoft.com/en-us/dotnet/standard/net-standard)
+- [Introduction to .NET - .NET](https://learn.microsoft.com/en-us/dotnet/core/introduction)
+- [.NET application publishing overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/)
+- [Workstation vs. server garbage collection (GC) - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/workstation-server-gc)
+- [Background garbage collection - .NET](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/background-gc)
+- [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)

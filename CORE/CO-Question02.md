@@ -6,13 +6,13 @@ Understanding what's included in **.NET Framework** vs what's included (or exclu
 
 ## What’s Included in the Full .NET Framework?
 
-The original **.NET Framework** (1.0–4.8) is a **monolithic**, **Windows-only** platform that includes:
+The Windows-only .NET Framework includes a runtime and libraries. Applications can also use additional frameworks and packages.
 
 ### 🔹 1. **CLR (Common Language Runtime)**
 
 * Garbage Collection
 * JIT compilation
-* Code Access Security
+* Legacy Code Access Security (CAS), unsuitable as a security boundary
 * Exception handling
 * Threading and synchronization
 
@@ -53,7 +53,7 @@ The original **.NET Framework** (1.0–4.8) is a **monolithic**, **Windows-only*
 
 ## Why Are Some Components **Not in .NET Core**?
 
-.NET Core (and later .NET 5/6/7/8) was **rewritten from scratch** with different design goals:
+Modern .NET evolved from .NET Core with several design goals.
 
 * **Cross-platform support**
 * **Modularity**
@@ -75,19 +75,19 @@ So Microsoft **intentionally left out or redesigned** components that didn’t a
 | **System.Drawing (GDI+)**          | Partially (platform-specific) | Windows-only dependency, replaced by `System.Drawing.Common` then moved to `SkiaSharp`, etc. |
 | **WinForms / WPF**                 | ✅ Yes (but Windows-only)      | Available in .NET Core 3.0+ but limited to Windows                                           |
 | **Global Assembly Cache (GAC)**    | ❌ No                          | GAC caused versioning/deployment issues; replaced by NuGet/local deployment                  |
-| **AppDomains**                     | ❌ No                          | Complex and unsafe isolation model; replaced by `AssemblyLoadContext`                        |
-| **Code Access Security (CAS)**     | ❌ No                          | Obsolete; never worked well cross-platform                                                   |
+| **AppDomains** | Limited API surface | Creating or unloading application domains is unsupported. Use collectible `AssemblyLoadContext` for unloading or OS processes for isolation. |
+| **Code Access Security (CAS)** | No policy enforcement | Use operating system isolation for untrusted code. |
 | **Remoting**                       | ❌ No                          | Insecure, complicated, and obsolete; replaced by modern communication models                 |
-| **Full Reflection.Emit**           | Partially                     | Reflection.Emit support is limited on non-Windows platforms                                  |
+| **Reflection.Emit** | Depends on execution model | JIT-capable runtimes support dynamic code generation. Native AOT excludes it. |
 | **Enterprise Services (COM+)**     | ❌ No                          | Very Windows-specific; rarely used outside of legacy enterprise apps                         |
 
 ---
 
 ## What's Included in .NET Core / .NET 5+?
 
-###  Always Included (Cross-platform):
+### Runtime, libraries and optional frameworks or packages
 
-* **CoreCLR** runtime
+* CoreCLR is common on desktop and server. Runtime selection depends on target and deployment.
 * **Base Class Libraries (BCL)**
 * **ASP.NET Core**
 * **Entity Framework Core**
@@ -171,4 +171,8 @@ This modularity makes apps:
 | Ideal for legacy enterprise      | Ideal for modern web/cloud/microservices |
 | Slower evolution                 | Fast innovation & open-source            |
 
+### Official references
 
+- [.NET Framework technologies unavailable on .NET 6+](https://learn.microsoft.com/en-us/dotnet/core/porting/net-framework-tech-unavailable)
+- [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)
+- [Breaking change - CoreCLR replaces Mono runtime for .NET mobile apps - .NET](https://learn.microsoft.com/en-us/dotnet/core/compatibility/maui/11/mobile-runtime-replacement)
