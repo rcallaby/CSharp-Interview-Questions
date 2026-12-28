@@ -21,7 +21,7 @@ public class MyGenericClass<T>
 }
 
 ```
-A non-generic class, on the other hand, does not have any type parameters and operates on a fixed data type. For example, the following is an example of a non-generic class in C# that operates on an integer:
+A non-generic class declares no type parameters of its own. It can still use several data types or declare generic methods. This example fixes its stored value to `int`.
 
 ```csharp
 public class MyNonGenericClass
@@ -40,4 +40,8 @@ public class MyNonGenericClass
 }
 
 ```
-The main difference between generic and non-generic classes is that generic classes can operate on any type of data, while non-generic classes are restricted to a specific data type. This makes generic classes more flexible and reusable, since they can be used to operate on different types of data without having to create separate classes for each data type. Additionally, generic classes allow for type safety at compile time, since the type of data that they operate on is known at compile time.
+The distinction is whether the class declares type parameters. Only the example non-generic class fixes its stored value to `int`. A generic declaration can restrict type arguments with `where`.
+
+### Official references
+
+- [Generic types and methods - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics)

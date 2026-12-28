@@ -2,29 +2,28 @@
 
 ## Can you explain the concept of type constraints in C#?
 
-Type constraints in C# provide a way to restrict the types that can be used as type arguments for generic type parameters. When defining a generic class or method, you can specify a type constraint that restricts the set of types that can be used as type arguments.
-
-Here's an example of a generic method with a type constraint:
+Use `where` to give a generic implementation access to required members. With C# 11 and .NET 7 or later a contract can also require a static operation.
 
 ```csharp
-public static T Find<T>(T[] array, Predicate<T> match) where T : class
+public interface ICreate<TSelf> where TSelf : ICreate<TSelf>
 {
-    foreach (T item in array)
-    {
-        if (match(item))
-        {
-            return item;
-        }
-    }
-    return null;
+    static abstract TSelf Create();
 }
-
+public sealed class Ticket : ICreate<Ticket>
+{
+    public static Ticket Create() => new Ticket();
+}
+public static class Factory
+{
+    public static T Make<T>() where T : ICreate<T> => T.Create();
+}
 ```
-In this example, the where T : class clause specifies that the type argument T must be a reference type. This means that the method can't be used with value types like int or double.
 
-Other possible type constraints include:
+`Factory.Make<Ticket>()` calls the static factory through the constrained type parameter. A `new()` constraint would only enable parameterless construction. It would not promise a `Create` method.
 
-where T : struct: Specifies that the type argument T must be a value type.
-where T : new(): Specifies that the type argument T must have a public parameterless constructor.
-where T : MyInterface: Specifies that the type argument T must implement the interface MyInterface.
-Type constraints can help make your code more robust by ensuring that the types used in a generic class or method are compatible with the functionality it provides.
+### Official references
+
+- [Constraints on type parameters - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters)
+- [interface keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface)
+- [The history of C#](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history)
+- [Generic math - .NET](https://learn.microsoft.com/en-us/dotnet/standard/generics/math)

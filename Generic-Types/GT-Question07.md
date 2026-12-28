@@ -2,31 +2,31 @@
 
 ## How can you create a generic interface in C#?
 
-In C#, you can create a generic interface by using the "interface" keyword followed by the interface name, and then specifying one or more type parameters within angle brackets "<>".
-
-Here is an example of a generic interface with a single type parameter:
+Declare type parameters after the interface name. Use `out` for a producer and `in` for a consumer when their signatures are variance-safe.
 
 ```csharp
-public interface IMyInterface<T>
+public interface ISource<out T> { T Read(); }
+public interface ISink<in T> { void Write(T value); }
+
+public static class Transfer
 {
-    void DoSomething(T item);
-}
-
-```
-In this example, the interface "IMyInterface" has one type parameter "T". The method "DoSomething" takes an argument of type "T".
-
-To use this interface, you would specify a concrete type for the type parameter when you implement the interface. For example, if you want to implement the interface for a list of integers, you would define a class that implements the interface like this:
-
-```csharp
-public class MyList : IMyInterface<int>
-{
-    public void DoSomething(int item)
+    public static void Copy(ISource<string> source, ISink<object> sink)
     {
-        // implementation here
+        ISource<object> objects = source; // covariance
+        ISink<string> strings = sink;     // contravariance
+        strings.Write(source.Read());
+        sink.Write(objects.Read());
     }
 }
-
 ```
-In this example, the "MyList" class implements the "IMyInterface" interface for type "int", and provides an implementation for the "DoSomething" method.
 
-By using a generic interface, you can write reusable code that can work with different types, without having to write separate interfaces for each type.
+A producer of strings always produces objects. A consumer of objects accepts every string. Reversing either assignment would lose that guarantee.
+
+Generic interfaces and delegates can declare variance. Generic classes and methods cannot. The conversions require reference types. Boxing an `int` does not convert `IEnumerable<int>` to `IEnumerable<object>`. A read/write interface that both accepts and returns `T` directly must leave `T` invariant.
+
+### Official references
+
+- [Covariance and Contravariance - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/covariance-contravariance/)
+- [Interfaces - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/interfaces)
+- [Generic types and methods - C#](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics)
+- [Covariance and Contravariance in Generics - .NET](https://learn.microsoft.com/en-us/dotnet/standard/generics/covariance-and-contravariance)

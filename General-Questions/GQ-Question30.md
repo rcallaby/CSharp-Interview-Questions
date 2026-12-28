@@ -7,7 +7,7 @@ Dynamic dispatch in C# refers to the process where the decision about which meth
 ### **How Dynamic Dispatch Works**
 Distinguish two forms of dispatch from runtime binding in C#.
 1. **Virtual Methods**: Methods are declared with the `virtual` keyword in a base class and overridden in a derived class using the `override` keyword.
-2. **Interfaces**: Methods are implemented from an interface.
+2. **Interfaces**: An instance call through an interface selects its mapped implementation. Static abstract interface calls use a constrained type parameter.
 3. **Dynamic binding**: With a `dynamic` receiver, member lookup and overload resolution can occur at runtime. This can select even a nonvirtual member.
 
 For a statically typed receiver, overload resolution normally occurs at compile time. A virtual call then uses the override for the actual instance. A nonvirtual call uses the selected member even when a derived type hides it.
@@ -64,6 +64,10 @@ Here, `myAnimal.Speak()` uses dynamic dispatch to call the appropriate `Speak` m
 
 ---
 
+### What changes with method hiding?
+
+If `Dog` instead declared `public new void Speak()`, then `Animal a = new Dog();` followed by `a.Speak();` would print `Animal speaks`. Calling `Speak()` through a `Dog` variable would print `Dog barks`. The hidden method leaves the original virtual chain intact.
+
 ### **Example: Using the `dynamic` Keyword**
 
 The `dynamic` keyword allows method resolution at runtime, bypassing compile-time type checking.
@@ -104,3 +108,5 @@ Dynamic dispatch is a powerful mechanism in C# for writing flexible and extensib
 - [virtual keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/virtual)
 - [Using type dynamic - C#](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interop/using-type-dynamic)
 - [Performance improvements in .NET 8](https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/)
+- [Knowing When to Use Override and New Keywords - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/knowing-when-to-use-override-and-new-keywords)
+- [interface keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface)

@@ -2,35 +2,22 @@
 
 ## Is it possible for a non-child class to define sealed methods in C#? 
 
-In C#, the sealed keyword is used to prevent further derivation of a class and to indicate that a method cannot be overridden by any derived class. However, the sealed keyword is typically used with classes to prevent inheritance, not with methods.
+Ordinary class methods are nonvirtual by default. A class method can use `sealed` only together with `override`. Even a class with no written base clause can override a virtual member of `object`.
 
-Methods in C# are virtual by default, which means they can be overridden by derived classes unless they are marked with the sealed keyword. However, the sealed keyword is used at the class level to prevent inheritance, not at the method level to prevent method overriding.
-
-Here's an example of using the sealed keyword with a class to prevent inheritance:
-
-```
-public class BaseClass
+```csharp
+public class Ticket
 {
-    public virtual void SomeMethod()
-    {
-        Console.WriteLine("BaseClass: SomeMethod");
-    }
+    public sealed override string ToString() => "Ticket";
 }
-
-public sealed class SealedClass : BaseClass
+public class Pass : Ticket
 {
-    public override void SomeMethod()
-    {
-        Console.WriteLine("SealedClass: SomeMethod");
-    }
+    public new string ToString() => "Pass";
 }
-
-// This class cannot be defined since SealedClass is sealed
-//public class DerivedClass : SealedClass
-//{
-//}
-
 ```
-In the example above, the SealedClass is marked as sealed, so it cannot be further derived from. The SomeMethod method in SealedClass is marked with the override keyword, indicating that it overrides the virtual method defined in the BaseClass.
 
-Remember that the sealed keyword is applied at the class level, not at the method level. If you want to prevent a method from being overridden, you can achieve that by not marking the method as virtual or abstract in the first place. There's no need to use the sealed keyword with methods.
+For `Pass p = new Pass();`, `p.ToString()` returns `"Pass"` and `((object)p).ToString()` returns `"Ticket"`. The inherited virtual implementation remains sealed.
+
+### Official references
+
+- [sealed modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/sealed)
+- [Knowing When to Use Override and New Keywords - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/knowing-when-to-use-override-and-new-keywords)

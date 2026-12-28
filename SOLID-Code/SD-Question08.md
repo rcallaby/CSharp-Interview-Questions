@@ -2,44 +2,42 @@
 
 ## Can you explain the Liskov Substitution Principle in your own words, and provide an example of how it can be violated in C# code?
 
-The Liskov Substitution Principle (LSP) is a fundamental principle of object-oriented programming that states that any instance of a derived class should be able to be used in place of an instance of its parent class without affecting the correctness of the program.
+Suppose the contract of a mutable rectangle promises that width and height can change independently. A subtype must preserve that promise through a `Rectangle` reference. Here the square overrides both setters so that changing either dimension changes both.
 
-In other words, if a program is written to work with a certain base class, any derived classes should be able to be used interchangeably with the base class without breaking the program. This allows for greater flexibility in the design of object-oriented programs and can make them more modular and easier to maintain.
-
-For example, let's say we have a base class called Shape and two derived classes called Rectangle and Circle. Shape has a method called CalculateArea() that calculates the area of the shape. If we follow the LSP, we should be able to substitute a Rectangle or a Circle for a Shape and still be able to call the CalculateArea() method without any issues.
-
-Here's an example of how the LSP can be violated in C# code:
-
-```
+```csharp
 public class Rectangle
 {
-    public int Width { get; set; }
-    public int Height { get; set; }
-
-    public int CalculateArea()
-    {
-        return Width * Height;
-    }
+    public virtual int Width { get; set; }
+    public virtual int Height { get; set; }
+    public int Area => Width * Height;
 }
-
 public class Square : Rectangle
 {
-    public new int Width
+    public override int Width
     {
-        get { return base.Width; }
-        set { base.Width = base.Height = value; }
+        get => base.Width;
+        set => base.Width = base.Height = value;
     }
-
-    public new int Height
+    public override int Height
     {
-        get { return base.Height; }
-        set { base.Height = base.Width = value; }
+        get => base.Height;
+        set => base.Height = base.Width = value;
     }
 }
-
+public static class Client
+{
+    public static int Resize(Rectangle r)
+    {
+        r.Width = 5;
+        r.Height = 4;
+        return r.Area;
+    }
+}
 ```
-In this example, we have a Rectangle class with a CalculateArea() method that returns the area of the rectangle. We also have a Square class that inherits from Rectangle. However, the Square class overrides the Width and Height properties of Rectangle to always be the same value (since a square has equal width and height).
 
-The problem with this implementation is that a Square instance cannot be used interchangeably with a Rectangle instance. For example, if we have a method that takes a Rectangle parameter and expects it to have a certain width and height, it will not work correctly if we pass in a Square instead, because the Square will always have equal width and height.
+`Client.Resize(new Rectangle())` returns 20. `Client.Resize(new Square())` returns 16 because the second setter changes both dimensions. With `new` hiding instead, the base-typed caller would bypass the square setters and return 20, breaking the square invariant. An alternative is to expose a shared read-only area contract and keep resizing specific to each shape.
 
-This violates the LSP, as a Square is not a true substitute for a Rectangle in all cases.
+### Official references
+
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)
+- [Knowing When to Use Override and New Keywords - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/knowing-when-to-use-override-and-new-keywords)

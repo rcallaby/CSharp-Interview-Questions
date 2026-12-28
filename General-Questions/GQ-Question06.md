@@ -2,7 +2,7 @@
 
 ## What is an interface in C# and what is its purpose?
 
-In C#, an interface is a contract that defines a set of methods, properties, events, or indexers without implementing them. An interface does not contain any code for the behavior; it only specifies *what* can be done, not *how* it is done. Classes or structs that implement an interface are responsible for providing the concrete implementation for each member defined in the interface.
+An interface specifies a contract that classes and structs can implement. Required instance members can be implemented implicitly or explicitly. C# 8 added default implementations and private helpers on compatible runtimes. C# 11 added static abstract and static virtual members for constrained generic calls. An interface can hold static fields but no instance fields.
 
 ### Purpose of Interfaces in C#
 
@@ -160,3 +160,10 @@ In this example:
 ### Summary
 
 An interface in C# allows you to define a contract that multiple classes can implement in different ways. It’s an essential tool for achieving abstraction, loose coupling, and flexibility in your applications. By focusing on what actions are needed rather than how they are performed, interfaces encourage cleaner and more maintainable code.
+
+### Official references
+
+- [interface keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface)
+- [Explicit Interface Implementation - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/interfaces/explicit-interface-implementation)
+- [The history of C#](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history)
+- [Safely update interfaces using default interface methods - C#](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interface-implementation/default-interface-methods-versions)

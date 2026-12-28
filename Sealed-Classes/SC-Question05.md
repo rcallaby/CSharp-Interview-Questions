@@ -2,14 +2,12 @@
 
 ## What are the benefits of using a sealed class in C#?
 
-Sealed classes in C# are classes that cannot be inherited by other classes. There are several benefits to using sealed classes in your C# code:
+Sealing tells maintainers that derived classes cannot depend on protected extension points or override behavior. It can simplify reasoning about invariants and sometimes helps the runtime determine the exact call target.
 
-Security: Sealing a class prevents other developers from extending or modifying its behavior, which can be useful if the class contains sensitive data or code.
+A sealed class may still expose writable properties, return mutable objects or accept untrusted input. Validate data and enforce access separately. Measure before claiming a performance gain.
 
-Performance: Sealing a class can improve performance because the C# compiler can optimize the code knowing that the class cannot be extended.
+If only one operation must stay fixed, consider `sealed override` on that member while leaving the class open.
 
-Maintenance: Sealing a class can make it easier to maintain because you don't have to worry about unexpected behavior from subclasses. This can reduce the amount of testing and debugging required.
+### Official references
 
-Design: Sealing a class can be useful in your object-oriented design because it can signal that a class is meant to be a final implementation, and not a base class for other classes.
-
-Overall, using sealed classes in C# can help you create more secure, maintainable, and efficient code, and can be an important tool in your object-oriented programming toolkit.
+- [sealed modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/sealed)

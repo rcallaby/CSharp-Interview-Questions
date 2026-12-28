@@ -28,9 +28,14 @@ public class Dog : Animal
     }
 }
 
+```
+
+Inside a method in the same project
+
+```csharp
 // Usage
 Animal animal = new Dog();
-animal.Speak(); // Output: Dog barks
+animal.Speak(); // Dog barks, because Dog overrides the virtual Animal.Speak method
 ```
 
 #### 2. **Strongly Typed Language**
@@ -82,7 +87,7 @@ await FetchData();
 ```
 
 #### 6. **Generics**
-Generics allow creating reusable classes and methods that work with any data type.
+Generic classes and methods accept permitted type arguments that satisfy their declared constraints. A `where T : System.IComparable<T>` constraint, for example, lets the body call `CompareTo`.
 
 ```csharp
 public class Box<T>
@@ -90,6 +95,11 @@ public class Box<T>
     public T Value { get; set; }
 }
 
+```
+
+Inside a method in the same project
+
+```csharp
 Box<int> intBox = new Box<int> { Value = 10 };
 Console.WriteLine(intBox.Value); // Output: 10
 ```
@@ -195,3 +205,5 @@ C# is a feature-rich language that integrates deeply with the CLR to provide a r
 - [Finalizers - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/finalizers)
 - [.NET Framework technologies unavailable on .NET 6+](https://learn.microsoft.com/en-us/dotnet/core/porting/net-framework-tech-unavailable)
 - [Native AOT deployment overview - .NET](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)
+- [Constraints on type parameters - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

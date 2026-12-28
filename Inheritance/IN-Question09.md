@@ -2,13 +2,13 @@
 
 ## What is an interface in C# and how is it related to inheritance?
 
-**An interface is a contract.** It names the members a type must provide so other code can depend on *capability*, not on a specific class. A class, record, or struct that implements the interface supplies the actual behavior. You cannot create an interface with `new`.
+An interface defines a contract. An implementing type can supply behavior itself, inherit a suitable implementation or use an available default implementation.
 
 Inheritance answers “what this type **is**.” An interface answers “what this type **can do**.” That distinction matters in C# because a class can inherit from only one other class, but it can implement many interfaces. Structs cannot inherit from a class at all, so an interface is how a value type joins a shared contract.
 
 ### What an interface can declare
 
-A modern C# interface can include methods, properties, indexers, events, constants, operators, nested types, and static members. It cannot hold instance fields or instance constructors. Members without a body are abstract and public by default. Members with a body are default implementations: implementing types may use them as-is or replace them.
+Interfaces can declare methods, properties, events, indexers, constants, nested types and static members, including static fields. Instance fields and instance constructors are prohibited. A private helper with a body is internal to the interface implementation.
 
 ```mermaid
 classDiagram
@@ -145,7 +145,7 @@ A `Circle` can be used as `IShape` or as `IDrawable`. Implementing `IShape` incl
 
 ### Explicit implementation
 
-When two interfaces declare the same member, or when you do not want the member on the class’s public surface, implement it explicitly. The method is then reachable only through the interface type:
+One public method can satisfy two compatible contracts. Use explicit implementations for different behavior or to keep a member off the public class surface. The example accesses each implementation through its interface.
 
 ```csharp
 public interface IMetric { double GetDistance(); }
@@ -160,6 +160,11 @@ public class Runway : IMetric, IImperial
     double IImperial.GetDistance() => _meters * 3.28084;
 }
 
+```
+
+Inside a method in the same project
+
+```csharp
 var runway = new Runway(100);
 // runway.GetDistance();                 // does not compile
 double meters = ((IMetric)runway).GetDistance();
@@ -178,8 +183,15 @@ double feet   = ((IImperial)runway).GetDistance();
 | Instantiation | Concrete classes yes | Never |
 | Access to members | Through the class or base type | Through the interface (and through the class if implemented implicitly) |
 
-Use a **class hierarchy** when types share identity and state: `Dog` is an `Animal`, `Book` is a `Publication`. Use an **interface** when unrelated types share a capability: a `File`, a `NetworkStream`, and a `MemoryStream` can all be `IDisposable`. Use **both** when a type already has a parent and still needs extra contracts.
+Use a base class for shared state. Use a capability such as `IDisposable` across unrelated types such as `FileStream` and `MemoryStream`.
 
-Default interface members (C# 8+) let you add a method body to an interface so existing implementers do not immediately break. Static abstract members (C# 11+) let an interface require operators or factories on the implementing type itself, which is how numeric generic math works. Those features extend the contract model; they do not turn an interface into a class. An interface still has no per-instance field to store state.
+C# 8 added default interface implementations on supporting runtimes such as .NET Core 3.0+. Access a default through the interface when the class supplies no such member. C# 11 added static abstract and static virtual interface members, supported on .NET 7+. Generic algorithms can call them through a constrained type parameter.
 
 Design around interfaces when you want callers to depend on a small, stable capability. Keep each interface focused. Combine that contract with class inheritance only when there is a genuine shared base underneath.
+
+### Official references
+
+- [interface keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface)
+- [Explicit Interface Implementation - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/interfaces/explicit-interface-implementation)
+- [The history of C#](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history)
+- [Safely update interfaces using default interface methods - C#](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interface-implementation/default-interface-methods-versions)

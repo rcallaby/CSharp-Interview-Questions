@@ -2,12 +2,12 @@
 
 ## What is a generic type in C# and why is it used?
 
-In C#, **generic types** are a feature that allows developers to define classes, interfaces, methods, or delegates with a placeholder for data types. Instead of specifying a concrete type, generics enable you to create more flexible, reusable, and type-safe code.
+Generic classes, structs, interfaces and delegates declare type parameters. Methods can also declare their own type parameters. Instead of specifying a concrete type, generics enable you to create more flexible, reusable, and type-safe code.
 
 ### Why Generics Are Used:
 
 1. **Type Safety**: With generics, you can define a data structure that enforces type consistency. This helps catch errors at compile time rather than runtime.
-2. **Code Reusability**: Generics allow you to create classes or methods that work with any data type, reducing the need for duplicating code.
+2. **Code Reusability**: Generics allow you to create classes or methods that work with type arguments satisfying their constraints, reducing the need for duplicating code.
 3. **Performance**: A `List<int>` stores integers without boxing each element. Generic code can still box a value, for example when a method converts its `int` argument to `object`. The collection and its backing storage can still allocate.
 
 ### Explanation with a Real-World Example
@@ -67,23 +67,23 @@ productInventory.AddItem(new Product());
 materialInventory.AddItem(new Material());
 ```
 
-### Advanced Example to Impress an Employer: 
+### Contravariance in payment processing 
 
-Consider an e-commerce platform where you're dealing with different types of payments (credit card, PayPal, etc.). You want to implement a system that can handle various payment types and apply discounts dynamically without violating the **Open/Closed Principle**.
+Consider an e-commerce platform where you're dealing with different types of payments (credit card, PayPal, etc.). You want to implement a system that can handle various payment types without violating the **Open/Closed Principle**.
 
 #### Generic Payment Processing System:
 ```csharp
-interface IPaymentProcessor<T> {
+interface IPaymentProcessor<in T> {
     void ProcessPayment(T payment);
 }
 
 class CreditCardPayment {
-    public string CardNumber { get; set; }
+    public string CardNumber { get; set; } = string.Empty;
     public double Amount { get; set; }
 }
 
 class PayPalPayment {
-    public string Email { get; set; }
+    public string Email { get; set; } = string.Empty;
     public double Amount { get; set; }
 }
 
@@ -100,7 +100,7 @@ class PayPalPaymentProcessor : IPaymentProcessor<PayPalPayment> {
 }
 ```
 
-The generic interface `IPaymentProcessor<T>` allows you to implement payment processing for any type of payment while maintaining flexibility. This design scales easily if a new payment method is added (e.g., cryptocurrency). Just implement the interface for the new type without changing existing code, showcasing both the **power of generics** and adherence to **SOLID principles**.
+The `in T` annotation allows an `IPaymentProcessor<object>` to serve as an `IPaymentProcessor<CreditCardPayment>` because it accepts every credit card payment. The reverse assignment is unsafe. In contrast, `Inventory<T>` both consumes and produces items and is an invariant class. This design scales easily if a new payment method is added (e.g., cryptocurrency). Just implement the interface for the new type without changing existing code, showcasing both the **power of generics** and adherence to **SOLID principles**.
 
 ### Key Benefits in an Interview:
 - **Scalability**: You can explain how this pattern is easily scalable for various payment types or inventory systems.
@@ -113,3 +113,6 @@ Presenting this knowledge in an interview setting shows a deep understanding of 
 
 - [Generic Collections in .NET - .NET](https://learn.microsoft.com/en-us/dotnet/standard/generics/collections)
 - [Boxing and Unboxing - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)
+- [Constraints on type parameters - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters)
+- [Covariance and Contravariance - C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/covariance-contravariance/)
+- [Covariance and Contravariance in Generics - .NET](https://learn.microsoft.com/en-us/dotnet/standard/generics/covariance-and-contravariance)

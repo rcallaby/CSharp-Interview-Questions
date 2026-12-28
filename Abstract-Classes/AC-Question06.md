@@ -16,7 +16,7 @@ public abstract class ILogger
 
 public class FileLogger : ILogger
 {
-    public void Log(string message)
+    public override void Log(string message)
     {
         // Log message to a file
     }
@@ -24,7 +24,7 @@ public class FileLogger : ILogger
 
 public class DatabaseLogger : ILogger
 {
-    public void Log(string message)
+    public override void Log(string message)
     {
         // Log message to a database
     }
@@ -53,3 +53,8 @@ In this example, ILogger is an abstract class that represents the abstraction of
 The Application class is a higher-level module that depends on the ILogger abstraction. Instead of depending on a specific implementation of ILogger, Application depends on the abstraction itself. This allows different implementations of ILogger to be used without changing the Application class.
 
 By using abstract classes to define abstractions and depending on those abstractions instead of concrete implementations, we can achieve the Dependency Inversion principle in our code.
+
+### Official references
+
+- [abstract keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)

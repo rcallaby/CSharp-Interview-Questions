@@ -2,7 +2,7 @@
 
 ## Can you give an example of how to use inheritance to create a hierarchy of classes in C#?
 
-Inheritance models an “is-a” family of types. The base class holds the data and behavior every member of the family shares. Each derived class reuses that foundation, then adds or specializes only what is unique to it.In C# a class can inherit from exactly one other class. That is single inheritance. Every class also inherits from System.Object, so members such as ToString() and Equals() are available even if you never declare them. 
+Inheritance describes an is-a relationship. Except for `object` itself, ordinary classes have a single direct base class. Derived classes can extend shared behavior and override eligible virtual members.
 
 ### The hierarchy
 
@@ -13,11 +13,11 @@ classDiagram
         +Equals(object) bool
     }
     class Animal {
-        #string Name
-        #int Age
+        +string Name
+        +int Age
         +Animal(string name, int age)
         +Eat() void
-        +MakeSound()* void
+        +MakeSound() void
         +ToString() string
     }
     class Dog {
@@ -43,7 +43,7 @@ classDiagram
 ```csharp
 public class Animal
 {
-    // protected: visible to this class and derived classes, not to outside code
+    // Public getters allow callers to read both values.
     public string Name { get; }
     public int Age { get; }
 
@@ -144,15 +144,21 @@ That last loop is the reason inheritance exists. The compiler knows every item i
 
 ### Rules that matter in a hierarchy
 
-- **Constructors are not inherited.** Each class defines its own. If the base has no parameterless constructor, the derived constructor must call `: base(...)`.
+- **Constructors are not inherited.** A constructor can chain with `this(...)`. The chain must reach an accessible base constructor, implicitly via `base()` or explicitly.
 - **`private` members are not usable in the derived class.** Use `protected` for state derived types should see.
 - **`virtual` = optional specialization. `abstract` = required specialization.** If `MakeSound()` were `abstract`, `Animal` itself could not be instantiated and every concrete animal would have to override it.
-- You cannot increase access when overriding (`protected` cannot become `public` in a way that breaks the original contract rules), and you cannot override a non-virtual member.
+- An override normally retains accessibility. Across assembly boundaries an inherited `protected internal` member is overridden as `protected`. A nonvirtual method cannot be overridden.
 - A later class can keep extending the chain (`GuardDog : Dog`) unless someone marks a class `sealed`.
-- Structs cannot inherit from a class.
+- Structs derive implicitly from `System.ValueType` and cannot name a custom base class.
 
 ### When this design is the right one
 
 Use a class hierarchy when the relationship is genuinely **is-a** and types share both data and behavior: a dog is an animal, a book is a publication, a circle is a shape.
 
 Do **not** use inheritance just to reuse a couple of methods. If a `Car` “has an” engine rather than “is an” engine, prefer composition (`Car` contains an `Engine`). If you only need a capability with no shared state, prefer an interface (`IMakeSound`).
+
+### Official references
+
+- [The base keyword - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/base)
+- [override modifier - C# reference](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override)
+- [Classes - C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)
