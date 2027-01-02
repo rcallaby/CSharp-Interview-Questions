@@ -2,83 +2,37 @@
 
 ## How can you use the Mediator pattern in C# to reduce coupling between objects?
 
-The Mediator pattern is a behavioral design pattern that is used to reduce coupling between objects by introducing a mediator object that acts as an intermediary between the objects to handle all their communication. In this pattern, the objects no longer communicate directly with each other, but instead communicate with the mediator, which then communicates with the other objects. This reduces the dependencies between the objects, making the system more flexible and scalable.
+A **Mediator** coordinates interactions among colleagues. A component reports an action to the mediator instead of knowing which other component should react.
 
-Here's an example of how you can implement the Mediator pattern in C#:
+```csharp
+using System;
 
+var label = new Label();
+var dialog = new Dialog(label);
+var button = new Button(dialog);
+button.Click();
+Console.WriteLine(label.Text);
+
+interface IMediator { void Submit(); }
+sealed class Button(IMediator mediator)
+{
+    public void Click() => mediator.Submit();
+}
+sealed class Label { public string Text { get; set; } = "Waiting"; }
+sealed class Dialog(Label label) : IMediator
+{
+    public void Submit() => label.Text = "Submitted";
+}
 ```
-public interface IMediator
-{
-    void SendMessage(string message, Colleague colleague);
-}
 
-public abstract class Colleague
-{
-    protected IMediator mediator;
+Expected output
 
-    public Colleague(IMediator mediator)
-    {
-        this.mediator = mediator;
-    }
-}
-
-public class ConcreteColleagueA : Colleague
-{
-    public ConcreteColleagueA(IMediator mediator) : base(mediator) { }
-
-    public void Send(string message)
-    {
-        mediator.SendMessage(message, this);
-    }
-
-    public void Notify(string message)
-    {
-        Console.WriteLine("ColleagueA receives message: " + message);
-    }
-}
-
-public class ConcreteColleagueB : Colleague
-{
-    public ConcreteColleagueB(IMediator mediator) : base(mediator) { }
-
-    public void Send(string message)
-    {
-        mediator.SendMessage(message, this);
-    }
-
-    public void Notify(string message)
-    {
-        Console.WriteLine("ColleagueB receives message: " + message);
-    }
-}
-
-public class ConcreteMediator : IMediator
-{
-    private ConcreteColleagueA colleagueA;
-    private ConcreteColleagueB colleagueB;
-
-    public ConcreteColleagueA ColleagueA
-    {
-        set { colleagueA = value; }
-    }
-
-    public ConcreteColleagueB ColleagueB
-    {
-        set { colleagueB = value; }
-    }
-
-    public void SendMessage(string message, Colleague colleague)
-    {
-        if (colleague == colleagueA)
-        {
-            colleagueB.Notify(message);
-        }
-        else
-        {
-            colleagueA.Notify(message);
-        }
-    }
-}
-
+```text
+Submitted
 ```
-In this example, the IMediator interface defines the methods that the mediator object must implement, and the Colleague class is an abstract class that represents the objects that communicate with each other. The concrete ConcreteColleagueA and ConcreteColleagueB classes represent specific objects that communicate with each other through the mediator. Finally, the ConcreteMediator class implements the IMediator interface and acts as the intermediary between the objects.
+
+The button knows nothing about the label. The dialog owns their coordination rule. Too many unrelated workflows can turn the mediator into a large central dependency. For one simple interaction, a callback may be clearer.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

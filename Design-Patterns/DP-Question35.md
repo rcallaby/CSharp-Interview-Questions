@@ -2,252 +2,61 @@
 
 ## Can you design a blockchain in C# using design patterns? What design pattern would be ideal for such a project?
 
-- **Singleton** for ensuring one instance of the Blockchain.
-- **Factory Method** for creating blocks.
-- **Strategy** for hash calculation and validation logic.
+There is no single ideal pattern. For a local **hash-linked log**, use a **Strategy** for the rule deciding which entries are admissible. Keep the link format stable. A private creation helper alone is not the subclass-based Factory Method pattern, and a process-local Singleton cannot coordinate network participants.
 
-### Step 1: Define Core Classes and Interfaces
-
-#### 1.1 `Transaction` Class
-```csharp
-using System;
-
-public class Transaction
-{
-    public string Sender { get; }
-    public string Receiver { get; }
-    public decimal Amount { get; }
-
-    public Transaction(string sender, string receiver, decimal amount)
-    {
-        Sender = sender;
-        Receiver = receiver;
-        Amount = amount;
-    }
-
-    public override string ToString()
-    {
-        return $"{Sender} -> {Receiver}: {Amount}";
-    }
-}
-```
-
-#### 1.2 `Block` Class
 ```csharp
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 
-public class Block
+var log = new Ledger(text => !string.IsNullOrWhiteSpace(text));
+log.Append("First");
+log.Append("Second");
+Console.WriteLine(log.IsConsistent());
+
+sealed record Block(string Previous, string Text, string Digest);
+sealed class Ledger(Func<string, bool> accept)
 {
-    public int Index { get; }
-    public DateTime Timestamp { get; }
-    public List<Transaction> Transactions { get; }
-    public string PreviousHash { get; }
-    public string Hash { get; private set; }
-    public int Nonce { get; private set; }
-
-    public Block(int index, string previousHash, List<Transaction> transactions)
+    private static readonly string Start = new string('0', 64);
+    private readonly List<Block> blocks = new();
+    private static string Hash(string previous, string text)
     {
-        Index = index;
-        Timestamp = DateTime.UtcNow;
-        PreviousHash = previousHash;
-        Transactions = transactions;
-        Hash = ComputeHash();
+        byte[] bytes = new UTF8Encoding(false, true).GetBytes(previous + text);
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
-
-    public string ComputeHash()
+    public void Append(string text)
     {
-        string blockData = $"{Index}{Timestamp}{string.Join("", Transactions)}{PreviousHash}{Nonce}";
-        using (SHA256 sha256 = SHA256.Create())
+        if (!accept(text)) throw new ArgumentException(nameof(text));
+        string previous = blocks.Count == 0 ? Start : blocks[^1].Digest;
+        blocks.Add(new Block(previous, text, Hash(previous, text)));
+    }
+    public bool IsConsistent()
+    {
+        string previous = Start;
+        foreach (var b in blocks)
         {
-            byte[] hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(blockData));
-            return Convert.ToBase64String(hashBytes);
-        }
-    }
-
-    public void MineBlock(int difficulty)
-    {
-        string hashValidation = new string('0', difficulty);
-        while (!Hash.StartsWith(hashValidation))
-        {
-            Nonce++;
-            Hash = ComputeHash();
-        }
-    }
-}
-```
-
-### Step 2: Blockchain Singleton Implementation
-```csharp
-using System.Collections.Generic;
-
-public class Blockchain
-{
-    public List<Block> Chain { get; }
-    public int Difficulty { get; }
-    public List<Transaction> PendingTransactions { get; }
-    public decimal MiningReward { get; }
-
-    private static readonly Blockchain _instance = new Blockchain(2, 10);
-
-    private Blockchain(int difficulty, decimal miningReward)
-    {
-        Chain = new List<Block> { CreateGenesisBlock() };
-        Difficulty = difficulty;
-        PendingTransactions = new List<Transaction>();
-        MiningReward = miningReward;
-    }
-
-    public static Blockchain Instance => _instance;
-
-    private Block CreateGenesisBlock()
-    {
-        return new Block(0, "0", new List<Transaction>());
-    }
-
-    public Block GetLatestBlock()
-    {
-        return Chain[^1];
-    }
-
-    public void AddTransaction(Transaction transaction)
-    {
-        PendingTransactions.Add(transaction);
-    }
-
-    public void MinePendingTransactions(string minerAddress)
-    {
-        Block newBlock = new Block(Chain.Count, GetLatestBlock().Hash, new List<Transaction>(PendingTransactions));
-        newBlock.MineBlock(Difficulty);
-        Chain.Add(newBlock);
-
-        // Reward the miner
-        PendingTransactions.Clear();
-        AddTransaction(new Transaction("System", minerAddress, MiningReward));
-    }
-
-    public bool IsChainValid()
-    {
-        for (int i = 1; i < Chain.Count; i++)
-        {
-            Block currentBlock = Chain[i];
-            Block previousBlock = Chain[i - 1];
-
-            if (currentBlock.Hash != currentBlock.ComputeHash() || currentBlock.PreviousHash != previousBlock.Hash)
-            {
+            if (b.Previous != previous || b.Digest != Hash(previous, b.Text))
                 return false;
-            }
+            previous = b.Digest;
         }
         return true;
     }
 }
 ```
 
-### Step 3: Governance Token Implementation
-To implement a governance token, we’ll add functionality to track balances and validate transactions.
+Expected output
 
-#### 3.1 Modify `Blockchain` Class
-```csharp
-using System.Linq;
-
-public class Blockchain
-{
-    // Additional code...
-
-    private Dictionary<string, decimal> Balances = new Dictionary<string, decimal>();
-
-    public void AddTransaction(Transaction transaction)
-    {
-        if (transaction.Amount <= 0)
-        {
-            throw new ArgumentException("Transaction amount must be greater than zero.");
-        }
-
-        if (!Balances.ContainsKey(transaction.Sender) || Balances[transaction.Sender] < transaction.Amount)
-        {
-            throw new InvalidOperationException("Insufficient balance.");
-        }
-
-        Balances[transaction.Sender] -= transaction.Amount;
-        if (!Balances.ContainsKey(transaction.Receiver))
-        {
-            Balances[transaction.Receiver] = 0;
-        }
-        Balances[transaction.Receiver] += transaction.Amount;
-
-        PendingTransactions.Add(transaction);
-    }
-
-    public decimal GetBalance(string address)
-    {
-        return Balances.ContainsKey(address) ? Balances[address] : 0;
-    }
-}
+```text
+True
 ```
 
-### Step 4: Demo the Blockchain
+Each input begins with a fixed-width 64-character hexadecimal predecessor followed by the payload. Validation starts at the first entry and checks every link and recorded digest. The single-writer example checks internal consistency only. It establishes neither trusted history nor agreement across nodes.
 
-#### Main Program
-```csharp
-using System;
+A distributed blockchain also needs a protocol for validation and consensus. Different nodes cannot freely choose conflicting admission policies. This example omits networking, persistent storage, transaction authorization and balances. For a single trusted writer, a transactional database is often simpler.
 
-class Program
-{
-    static void Main(string[] args)
-    {
-        Blockchain blockchain = Blockchain.Instance;
+### References
 
-        Console.WriteLine("Mining Genesis Block...");
-        blockchain.MinePendingTransactions("Miner1");
-
-        Console.WriteLine("Adding Transactions...");
-        blockchain.AddTransaction(new Transaction("Miner1", "User1", 5));
-        blockchain.AddTransaction(new Transaction("User1", "User2", 2));
-
-        Console.WriteLine("Mining New Block...");
-        blockchain.MinePendingTransactions("Miner1");
-
-        foreach (Block block in blockchain.Chain)
-        {
-            Console.WriteLine($"Block #{block.Index}:");
-            Console.WriteLine($"Hash: {block.Hash}");
-            Console.WriteLine($"Previous Hash: {block.PreviousHash}");
-            Console.WriteLine("Transactions:");
-            foreach (var tx in block.Transactions)
-            {
-                Console.WriteLine($"  {tx}");
-            }
-        }
-
-        Console.WriteLine($"Balance of Miner1: {blockchain.GetBalance("Miner1")}");
-        Console.WriteLine($"Balance of User1: {blockchain.GetBalance("User1")}");
-    }
-}
-```
-
-### Output Example
-```plaintext
-Mining Genesis Block...
-Adding Transactions...
-Mining New Block...
-Block #0:
-Hash: <hash_value>
-Previous Hash: 0
-Transactions:
-  System -> Miner1: 10
-Block #1:
-Hash: <hash_value>
-Previous Hash: <hash_value>
-Transactions:
-  Miner1 -> User1: 5
-  User1 -> User2: 2
-Balance of Miner1: 5
-Balance of User1: 3
-```
-
-### Key Design Patterns in Use:
-1. **Singleton**: Ensures a single `Blockchain` instance.
-2. **Factory Method**: Encapsulates `CreateGenesisBlock` logic.
-3. **Strategy**: Hash calculation strategy is encapsulated in `ComputeHash`.
+- [NIST blockchain overview](https://csrc.nist.gov/pubs/ir/8202/final)
+- [SHA256.HashData](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.sha256.hashdata)
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

@@ -2,45 +2,38 @@
 
 ## What is the factory method and how is it used?
 
-The factory method is a creational design pattern that provides an interface for creating objects in a superclass, but allows subclasses to alter the type of objects that will be created. In C#, the factory method can be implemented by defining a factory method in a base class that returns an object of the type of the base class, but the concrete implementation of the method is provided by subclasses.
+**Factory Method** lets a creator defer one construction decision to subclasses while retaining the workflow that uses the product. Here the inherited export operation calls the overridden factory.
 
-Below is a bit of sample code:
+```csharp
+using System;
 
+Exporter exporter = new TextExporter();
+Console.WriteLine(exporter.Export("  draft  "));
+
+interface IWriter { string Write(string text); }
+sealed class TextWriter : IWriter
+{
+    public string Write(string text) => text.ToUpperInvariant();
+}
+abstract class Exporter
+{
+    protected abstract IWriter CreateWriter();
+    public string Export(string input) => CreateWriter().Write(input.Trim());
+}
+sealed class TextExporter : Exporter
+{
+    protected override IWriter CreateWriter() => new TextWriter();
+}
 ```
-public abstract class Creator
-{
-    public abstract Product FactoryMethod();
-}
 
-public class ConcreteCreatorA : Creator
-{
-    public override Product FactoryMethod()
-    {
-        return new ConcreteProductA();
-    }
-}
+Expected output
 
-public class ConcreteCreatorB : Creator
-{
-    public override Product FactoryMethod()
-    {
-        return new ConcreteProductB();
-    }
-}
-
-public abstract class Product
-{
-}
-
-public class ConcreteProductA : Product
-{
-}
-
-public class ConcreteProductB : Product
-{
-}
-
+```text
+DRAFT
 ```
-In this example, the abstract Creator class defines the FactoryMethod method which is implemented by the ConcreteCreatorA and ConcreteCreatorB classes. 
 
-The ConcreteCreatorA class returns an instance of ConcreteProductA, while the ConcreteCreatorB class returns an instance of ConcreteProductB. The factory method pattern allows the client code to be decoupled from the concrete classes, and the choice of which product to create is made at runtime based on the concrete creator class being used.
+The creator depends on the product contract. Each creation variant may require another subclass. If only the constructor varies, injecting a factory delegate may be simpler. A static method containing a switch is commonly called a simple factory.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

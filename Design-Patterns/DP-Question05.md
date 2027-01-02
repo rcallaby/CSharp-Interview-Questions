@@ -1,65 +1,42 @@
 # Question 5 - Design Patterns
 
-# Can you please tell me what is the Observer Pattern in C# and how does it work?
+## Can you please tell me what is the Observer Pattern in C# and how does it work?
 
-The Observer Pattern is a design pattern in software engineering that defines a one-to-many dependency between objects so that when one object changes state, all of its dependents are notified and updated automatically. In C#, it can be implemented using events and delegates.
+**Observer** lets a publisher announce a change to subscribers without naming their concrete types. A C# event is one way to implement the subscription boundary.
 
-Here's how it works:
+```csharp
+using System;
 
-The subject, also known as the publisher, maintains a list of its dependents, known as observers, and provides an interface to add or remove observers.
+var meter = new Meter();
+Action<int> display = n => Console.WriteLine(n);
+meter.Changed += display;
+meter.Set(7);
+meter.Set(7);
+meter.Changed -= display;
+meter.Set(8);
 
-Observers subscribe to the subject by registering themselves to receive notifications.
-
-When the state of the subject changes, it sends a notification to all its observers.
-
-Observers receive the notification and update themselves accordingly.
-
-Here's an example implementation in C#:
-
-```
-public class Subject
+sealed class Meter
 {
-    private List<Observer> _observers = new List<Observer>();
-    private int _state;
-
-    public int State
+    private int value;
+    public event Action<int>? Changed;
+    public void Set(int next)
     {
-        get { return _state; }
-        set
-        {
-            _state = value;
-            Notify();
-        }
-    }
-
-    public void Attach(Observer observer)
-    {
-        _observers.Add(observer);
-    }
-
-    public void Detach(Observer observer)
-    {
-        _observers.Remove(observer);
-    }
-
-    private void Notify()
-    {
-        foreach (var observer in _observers)
-        {
-            observer.Update(this);
-        }
+        if (next == value) return;
+        value = next;
+        Changed?.Invoke(next);
     }
 }
-
-public class Observer
-{
-    public void Update(Subject subject)
-    {
-        Console.WriteLine("Subject state updated to: " + subject.State);
-    }
-}
-
 ```
-In this example, the Subject class maintains a list of Observer objects, and the Observer class has an Update method that is called whenever the state of the subject changes. Observers can subscribe to the subject by calling the Attach method, and they can unsubscribe by calling the Detach method.
 
+Expected output
 
+```text
+7
+```
+
+Only a changed reading raises the event. Direct invocation is synchronous. A slow subscriber delays the caller and an uncaught exception prevents later handlers from running. Remove subscriptions when their lifetime ends. For one required response, a direct call is easier to trace.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)
+- [Observer in .NET](https://learn.microsoft.com/en-us/dotnet/standard/events/observer-design-pattern)

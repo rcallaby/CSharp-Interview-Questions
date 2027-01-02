@@ -1,72 +1,40 @@
 # Question 7 - LINQ
 
-##  Can you demonstrate the use of LINQ to implement the Open-Closed Principle (OCP)?
+## Can you demonstrate the use of LINQ to implement the Open-Closed Principle (OCP)?
 
-The Open-Closed Principle is a SOLID design principle that states that software entities (classes, modules, functions, etc.) should be open for extension but closed for modification. This means that you should be able to extend the behavior of a software entity without modifying its existing code.
+Use **Open/Closed** to protect the aggregation from one anticipated change, the addition of a new shape. Each shape supplies its area. LINQ combines the results.
 
-LINQ (Language Integrated Query) is a powerful feature of .NET that allows you to query collections of objects in a declarative way. You can use LINQ to implement the OCP by creating abstractions that allow you to extend the behavior of a collection without modifying its existing code. Here's an example:
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-Let's say we have a collection of shapes:
+IShape[] shapes = { new Rectangle(3, 4), new Square(2) };
+Console.WriteLine(TotalArea(shapes));
 
-```
-public abstract class Shape
+static decimal TotalArea(IEnumerable<IShape> source) => source.Sum(s => s.Area);
+
+interface IShape { decimal Area { get; } }
+sealed record Rectangle(decimal Width, decimal Height) : IShape
 {
-    public abstract double Area { get; }
+    public decimal Area => Width * Height;
 }
-
-public class Circle : Shape
+sealed record Square(decimal Side) : IShape
 {
-    public double Radius { get; set; }
-    public override double Area => Math.PI * Radius * Radius;
+    public decimal Area => Side * Side;
 }
-
-public class Rectangle : Shape
-{
-    public double Width { get; set; }
-    public double Height { get; set; }
-    public override double Area => Width * Height;
-}
-
-public class Triangle : Shape
-{
-    public double Base { get; set; }
-    public double Height { get; set; }
-    public override double Area => 0.5 * Base * Height;
-}
-
-List<Shape> shapes = new List<Shape>
-{
-    new Circle { Radius = 3 },
-    new Rectangle { Width = 4, Height = 5 },
-    new Triangle { Base = 3, Height = 4 },
-    new Circle { Radius = 5 },
-    new Rectangle { Width = 2, Height = 3 }
-};
-
 ```
-Now, let's say we want to calculate the total area of all the shapes in the collection. We can do this using LINQ:
 
+Expected output
+
+```text
+16
 ```
-double totalArea = shapes.Sum(s => s.Area);
 
-```
-This code uses the Sum method of LINQ to calculate the sum of the areas of all the shapes in the collection. The Sum method takes a lambda expression that specifies the function to apply to each element of the collection.
+Assume valid dimensions in common units. `Square` is an independent implementation. Adding it changes the input and tests while `TotalArea` stays fixed. Polymorphism creates the extension point. `Sum` performs the aggregation. A database provider may not translate these computed properties. Keep a simple formula if there is only one shape.
 
-Now, let's say we want to add a new type of shape to our collection, such as a Square. We can do this without modifying the existing code by creating a new class that derives from Shape and implementing the Area property:
+### References
 
-```
-public class Square : Shape
-{
-    public double Side { get; set; }
-    public override double Area => Side * Side;
-}
-
-```
-We can now add a Square object to our collection and calculate the total area without modifying the existing LINQ code:
-
-```
-shapes.Add(new Square { Side = 2 });
-double newTotalArea = shapes.Sum(s => s.Area);
-
-```
-This demonstrates the Open-Closed Principle in action. We were able to extend the behavior of the collection by adding a new type of shape without modifying the existing code that calculates the total area using LINQ.
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries)
+- [Standard query operators](https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/)

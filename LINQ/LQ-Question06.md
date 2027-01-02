@@ -2,16 +2,33 @@
 
 ## How does the Single Responsibility Principle (SRP) apply to LINQ code?
 
-The Single Responsibility Principle (SRP) is a fundamental principle of software design that states that a class or module should have only one reason to change. This principle is relevant not only to classes and modules but also to methods and functions, and it can be applied to LINQ code as well.
+A query can filter, order and project data for one reporting policy. **SRP** asks whether independent requirements, such as invoice eligibility and display formatting, are tangled together. It does not prescribe one method per LINQ operator.
 
-In LINQ, the SRP can be applied at several levels, including:
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-+ Querying logic: A LINQ query should be responsible for only one thing, which is querying data. It should not be responsible for other tasks such as updating the database or displaying data to the user. By separating these responsibilities into separate modules or classes, the code becomes more modular and easier to maintain.
+var rows = new[] { new Invoice(3, false), new Invoice(1, false), new Invoice(2, true) };
+int[] ids = UnpaidIds(rows).ToArray();
+Console.WriteLine(string.Join(", ", ids));
 
-+ Data transformation: LINQ queries can be used to transform data from one format to another. For example, a LINQ query might convert a list of objects to a dictionary. Each transformation should be isolated into its own query or function, which can be easily reused in other parts of the code.
+static IEnumerable<int> UnpaidIds(IEnumerable<Invoice> invoices) =>
+    invoices.Where(i => !i.Paid).OrderBy(i => i.Id).Select(i => i.Id);
 
-+ Data access: LINQ queries are often used to access data from a database or other data source. The data access logic should be separated from other business logic, so that changes to the data access layer do not affect the rest of the application.
+sealed record Invoice(int Id, bool Paid);
+```
 
-+ Error handling: Error handling should be kept separate from the main query logic. For example, if a LINQ query encounters an error, it should throw an exception rather than trying to handle the error within the query itself.
+Expected output
 
-By applying the SRP to LINQ code, developers can create code that is easier to understand, test, and maintain. Separating responsibilities into their own modules or classes also promotes code reuse and reduces the risk of bugs caused by unexpected interactions between different parts of the code.
+```text
+1, 3
+```
+
+The query defines the report contents. The caller chooses presentation and materializes one snapshot. Here sorting buffers input and `ToArray` stores results. Deferred work can throw during enumeration. Handle failures where recovery is possible. For a single pass over a large source, avoid needless materialization.
+
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries)
+- [Standard query operators](https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/)

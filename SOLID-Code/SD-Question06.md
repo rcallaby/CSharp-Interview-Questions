@@ -2,64 +2,37 @@
 
 ## Can you explain the Open-Closed Principle in C#, and provide an example of how it can be implemented in code?
 
-The Open-Closed Principle (OCP) is a design principle in object-oriented programming (OOP) that states that software entities (classes, modules, functions, etc.) should be open for extension but closed for modification. In other words, you should be able to add new features to a system without changing the existing code.
+**Open/Closed** protects a stable part of a system from edits when a specific kind of variation is added. Here the stable operation prints area. The anticipated variation is a new shape.
 
-In C#, the Open-Closed Principle can be implemented using interfaces, abstract classes, and inheritance. The idea is to create an abstraction that defines the behavior of a system, and then use this abstraction to implement specific functionality.
+```csharp
+using System;
 
-Here is an example of how the Open-Closed Principle can be implemented in C#:
+PrintArea(new Rectangle(3, 4));
+PrintArea(new Triangle(3, 4));
 
+static void PrintArea(IShape shape) => Console.WriteLine(shape.Area);
+
+interface IShape { decimal Area { get; } }
+sealed record Rectangle(decimal Width, decimal Height) : IShape
+{
+    public decimal Area => Width * Height;
+}
+sealed record Triangle(decimal Base, decimal Height) : IShape
+{
+    public decimal Area => Base * Height / 2m;
+}
 ```
-// Define an interface for a shape
-public interface IShape
-{
-    double GetArea();
-}
 
-// Define a rectangle class that implements the IShape interface
-public class Rectangle : IShape
-{
-    public double Width { get; set; }
-    public double Height { get; set; }
+Expected output
 
-    public double GetArea()
-    {
-        return Width * Height;
-    }
-}
-
-// Define a circle class that implements the IShape interface
-public class Circle : IShape
-{
-    public double Radius { get; set; }
-
-    public double GetArea()
-    {
-        return Math.PI * Math.Pow(Radius, 2);
-    }
-}
-
-// Define a client class that uses the IShape interface
-public class Client
-{
-    public void PrintArea(IShape shape)
-    {
-        Console.WriteLine("The area of the shape is: " + shape.GetArea());
-    }
-}
-
-// Use the client class to print the areas of different shapes
-static void Main(string[] args)
-{
-    Client client = new Client();
-
-    Rectangle rectangle = new Rectangle { Width = 10, Height = 5 };
-    Circle circle = new Circle { Radius = 3 };
-
-    client.PrintArea(rectangle);
-    client.PrintArea(circle);
-}
-
+```text
+12
+6
 ```
-In this example, we define an interface called IShape that defines the behavior of a shape. We then create two classes, Rectangle and Circle, that implement the IShape interface. Finally, we create a client class called Client that takes an IShape object as a parameter and prints its area.
 
-By using an interface to define the behavior of a shape, we make our system open for extension. We can add new shapes to the system by implementing the IShape interface without changing the existing code. At the same time, we make our system closed for modification, since we don't need to change the Client class to add new shapes.
+Assume valid positive dimensions in consistent units. Adding the triangle leaves `PrintArea` unchanged. Construction, selection and tests still change. If the set of shapes is fixed and new operations are frequent, a switch or Visitor might be simpler. The interface is the extension mechanism. The stable client is the design outcome.
+
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)

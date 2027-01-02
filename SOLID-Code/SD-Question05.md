@@ -2,22 +2,33 @@
 
 ## How do you identify duplicated code in C#, and what techniques can be used to remove it?
 
-Identifying duplicated code in C# can be a manual or automated process.
+Look for a business decision that has to be updated in several places. Similar text is a clue. Check change history, tests and the people responsible for the rule before merging implementations.
 
-Manual process involves reading through the codebase, looking for identical or near-identical code segments. This can be a time-consuming process, but it can provide a good understanding of the codebase and identify subtle variations that an automated tool might miss.
+For example, if checkout and invoicing must use the same free-shipping threshold, extract a shared shipping policy. Add tests just below, at and above the threshold. Replace one use at a time and compare outcomes.
 
-Automated process involves using specialized tools like ReSharper, Visual Studio, and other third-party tools to automatically identify and highlight duplicated code segments. These tools use various algorithms to detect similarities and suggest changes to remove duplication.
+```csharp
+using System;
 
-Once duplicated code has been identified, there are several techniques to remove it:
+foreach (decimal total in new[] { 49m, 50m, 51m })
+    Console.WriteLine(Shipping.Fee(total));
 
-Extract the duplicated code into a shared method or function: If you find a section of code that is used in multiple places in your application, you can extract it into a shared method or function that can be called from each location.
+static class Shipping
+{
+    public static decimal Fee(decimal subtotal) => subtotal >= 50m ? 0m : 5m;
+}
+```
 
-Use inheritance: If you have classes with duplicated code, you can use inheritance to create a base class with the shared code, and then have the duplicated classes inherit from the base class.
+Expected output
 
-Use interfaces: You can create an interface that defines the shared behavior and implement it in each class that needs it, removing the need for duplicated code.
+```text
+5
+0
+0
+```
 
-Use polymorphism: You can use polymorphism to create a single method that can handle different types of objects, instead of creating multiple methods that handle each type separately.
+A marketing promotion may coincidentally start at 50 but change on a different schedule. Sharing that threshold would couple two policies. DRY addresses duplicated knowledge. SRP asks whose changes a module should absorb. A clone detector cannot decide either question.
 
-Use a code generation tool: There are several code generation tools available that can help automate the process of removing duplicated code. These tools can create shared methods or classes based on a set of rules, reducing the need for manual intervention.
+### References
 
-Overall, identifying and removing duplicated code can improve code quality, reduce maintenance costs, and make your application more scalable and easier to maintain in the long run.
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)

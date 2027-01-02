@@ -2,87 +2,47 @@
 
 ## Can you give an example of using LINQ to implement the Interface Segregation Principle (ISP)?
 
-Suppose we have an interface called IAnimal that represents different types of animals. Some animals can swim, some can fly, and some can walk. Here's what the interface might look like:
+**Interface Segregation** keeps callers from depending on operations they never use. A swimming lesson should need only a swimming capability. In a mixed collection, LINQ can select the participants that supply it.
 
-```
-public interface IAnimal
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+object[] animals = { new Dolphin(), new Eagle(), new Penguin() };
+Lesson(animals.OfType<ISwimmer>());
+
+static void Lesson(IEnumerable<ISwimmer> swimmers)
 {
-    void Swim();
-    void Fly();
-    void Walk();
+    foreach (var swimmer in swimmers) swimmer.Swim();
 }
-
-```
-However, this interface violates the ISP because it has too many methods and not all animals can perform all actions. To fix this, we can break up the IAnimal interface into smaller, more focused interfaces.
-
-For example, we can create an ISwimmable interface for animals that can swim:
-
-```
-public interface ISwimmable
+interface ISwimmer { void Swim(); }
+interface IFlyer { void Fly(); }
+sealed class Dolphin : ISwimmer
 {
-    void Swim();
+    public void Swim() => Console.WriteLine("Dolphin");
 }
-
-```
-We can also create an IFlyable interface for animals that can fly:
-
-```
-public interface IFlyable
+sealed class Penguin : ISwimmer
 {
-    void Fly();
+    public void Swim() => Console.WriteLine("Penguin");
 }
-
-```
-And finally, we can create an IWalkable interface for animals that can walk:
-
-```
-public interface IWalkable
+sealed class Eagle : IFlyer
 {
-    void Walk();
+    public void Fly() => Console.WriteLine("Eagle");
 }
-
-```
-Now we can implement these interfaces in our animal classes as needed. For example, a Dolphin class would implement ISwimmable:
-
-```
-public class Dolphin : ISwimmable
-{
-    public void Swim()
-    {
-        Console.WriteLine("The dolphin is swimming.");
-    }
-}
-
-```
-And a Bird class would implement IFlyable:
-
-```
-public class Bird : IFlyable
-{
-    public void Fly()
-    {
-        Console.WriteLine("The bird is flying.");
-    }
-}
-
-```
-We can use LINQ to query collections of animals based on their capabilities. For example, to find all the animals that can swim, we can use the following LINQ query:
-
-```
-var swimmableAnimals = animals.OfType<ISwimmable>();
 ```
 
-This query uses the OfType method to filter the animals collection to only those that implement the ISwimmable interface. Similarly, we can find all the animals that can fly with the following query:
+Expected output
 
+```text
+Dolphin
+Penguin
 ```
-var flyableAnimals = animals.OfType<IFlyable>();
 
-```
+The narrow lesson parameter expresses ISP. `OfType` performs runtime filtering and silently excludes incompatible or null entries. If every entry must swim, require a typed collection at the boundary or validate explicitly. Avoid splitting operations that always belong together for the same clients.
 
-And all the animals that can walk with this query:
+### References
 
-```
-var walkableAnimals = animals.OfType<IWalkable>();
-```
-By breaking up the IAnimal interface into smaller interfaces, we've adhered to the ISP and made our code more modular and flexible. Using LINQ to query collections of animals based on their capabilities allows us to write more concise and expressive code.
-
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries)
+- [Standard query operators](https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/)

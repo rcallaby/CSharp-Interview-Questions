@@ -2,88 +2,44 @@
 
 ## Can you explain the use of the Visitor pattern in C# for adding new operations to existing objects without modifying their source code?
 
-The Visitor pattern is a design pattern in software engineering that allows you to add new operations to existing objects without modifying their source code. The idea behind this pattern is to separate the actual operations on objects from the objects themselves.
+**Visitor** moves operations into visitor objects. Existing element types must already provide an entry point such as `Accept`. The first dispatch selects the element implementation. Inside it, the concrete type of `this` selects the visitor overload, which dispatches to the visitor implementation.
 
-Here's how it works:
+```csharp
+using System;
 
-You define a visitor interface that specifies the operations that can be performed on the objects.
+IElement[] elements = { new Text("Hi"), new Break() };
+IVisitor visitor = new Render();
+foreach (var element in elements) Console.Write(element.Accept(visitor));
 
-```
-public interface IVisitor
+interface IElement { string Accept(IVisitor visitor); }
+sealed record Text(string Value) : IElement
 {
-    void Visit(ElementA elementA);
-    void Visit(ElementB elementB);
+    public string Accept(IVisitor visitor) => visitor.Visit(this);
+}
+sealed class Break : IElement
+{
+    public string Accept(IVisitor visitor) => visitor.Visit(this);
+}
+interface IVisitor
+{
+    string Visit(Text text);
+    string Visit(Break line);
+}
+sealed class Render : IVisitor
+{
+    public string Visit(Text text) => text.Value;
+    public string Visit(Break line) => "|";
 }
 ```
-You then create concrete implementations of the visitor interface for each new operation that you want to perform.
 
+Expected output
+
+```text
+Hi|
 ```
-public class ConcreteVisitor1 : IVisitor
-{
-    public void Visit(ElementA elementA)
-    {
-        Console.WriteLine("Visiting ElementA using ConcreteVisitor1");
-    }
 
-    public void Visit(ElementB elementB)
-    {
-        Console.WriteLine("Visiting ElementB using ConcreteVisitor1");
-    }
-}
+Another operation can implement `IVisitor` without editing these elements. Adding an element type generally requires another overload and changes to existing visitors. Prefer Visitor when the element family is stable and operations change frequently.
 
-public class ConcreteVisitor2 : IVisitor
-{
-    public void Visit(ElementA elementA)
-    {
-        Console.WriteLine("Visiting ElementA using ConcreteVisitor2");
-    }
+### References
 
-    public void Visit(ElementB elementB)
-    {
-        Console.WriteLine("Visiting ElementB using ConcreteVisitor2");
-    }
-}
-
-```
-You then add an Accept method to each element that you want to perform operations on. The Accept method takes an IVisitor as an argument and calls the appropriate Visit method.
-
-```
-public abstract class Element
-{
-    public abstract void Accept(IVisitor visitor);
-}
-
-public class ElementA : Element
-{
-    public override void Accept(IVisitor visitor)
-    {
-        visitor.Visit(this);
-    }
-}
-
-public class ElementB : Element
-{
-    public override void Accept(IVisitor visitor)
-    {
-        visitor.Visit(this);
-    }
-}
-
-```
-To perform an operation on an object, you create an instance of the appropriate concrete visitor and call the Accept method on the object.
-
-```
-ElementA elementA = new ElementA();
-ElementB elementB = new ElementB();
-
-ConcreteVisitor1 concreteVisitor1 = new ConcreteVisitor1();
-ConcreteVisitor2 concreteVisitor2 = new ConcreteVisitor2();
-
-elementA.Accept(concreteVisitor1);
-elementB.Accept(concreteVisitor1);
-
-elementA.Accept(concreteVisitor2);
-elementB.Accept(concreteVisitor2);
-
-```
-This pattern allows you to add new operations to existing objects without modifying their source code, as the operations are defined in separate classes. It also provides a clean way to manage multiple operations on objects, as each operation is defined in its own concrete visitor class.
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

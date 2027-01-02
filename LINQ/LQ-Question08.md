@@ -2,14 +2,33 @@
 
 ## How does the Liskov Substitution Principle (LSP) apply to LINQ code?
 
-The Liskov Substitution Principle (LSP) is a principle in object-oriented programming that states that objects of a superclass should be able to be replaced with objects of a subclass without affecting the correctness of the program.
+**Liskov Substitution** requires implementations to preserve the observable contract that clients rely on. Different data can legitimately yield different answers. Suppose an invoice source promises every open invoice ID exactly once in ascending order.
 
-When it comes to LINQ code, the LSP can be applied in a few different ways:
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-Substituting derived types for base types in LINQ queries: When using LINQ queries, it's important to ensure that derived types can be substituted for base types without changing the behavior of the query. This means that if you have a query that works with a collection of objects of a certain base type, you should be able to replace those objects with objects of a derived type without affecting the results of the query.
+IInvoiceSource source = new InMemory(new[] { 3, 1, 3 });
+Console.WriteLine(string.Join(", ", source.OpenIds()));
 
-Ensuring that LINQ queries work with any type that implements the necessary interface: LINQ queries often work with objects that implement specific interfaces, such as IEnumerable or IQueryable. To apply the LSP in this context, it's important to ensure that any type that implements these interfaces can be used in the query without affecting its correctness.
+interface IInvoiceSource { IEnumerable<int> OpenIds(); }
+sealed class InMemory(int[] openIds) : IInvoiceSource
+{
+    public IEnumerable<int> OpenIds() => openIds.Distinct().OrderBy(id => id);
+}
+```
 
-Ensuring that LINQ queries don't rely on specific implementation details: LINQ queries should be written in a way that doesn't rely on specific implementation details of the objects being queried. This means that the query should only rely on the public interface of the objects, rather than any internal implementation details that may vary between different types. By doing this, you can ensure that objects of different types can be substituted without affecting the correctness of the query.
+Expected output
 
-Overall, the LSP is an important principle to keep in mind when working with LINQ code, as it can help ensure that your code is flexible and maintainable in the face of changing requirements and evolving object hierarchies.
+```text
+1, 3
+```
+
+A replacement returning `3, 1, 3` for the same input would violate this contract even though the return type matches. Test each provider with the same fixtures, including empty input and duplicates. `IEnumerable<T>` alone promises neither sort order nor repeatable snapshots. Require those properties only when needed. `IQueryable<T>` providers can differ in supported translations.
+
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries)
+- [Standard query operators](https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/)
