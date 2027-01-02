@@ -1,11 +1,43 @@
-# Question 1 - SOLID Code
+# Question 1 - SOLID
 
 ## Can you explain the Single Responsibility Principle in your own words, and how it applies to C# code?
 
-The Single Responsibility Principle (SRP) is a software design principle that states that a class should have only one responsibility or reason to change. In other words, a class should be designed to do only one thing and do it well.
+**Single Responsibility** asks which stakeholder or policy gives a module a reason to change. A module may contain several operations that enforce the same policy. Counting methods is a poor test.
 
-The SRP helps to improve the maintainability and testability of software by making it easier to understand and modify. When a class has multiple responsibilities, it becomes more complex and harder to understand, making it more difficult to modify and test.
+Suppose finance determines invoice totals and the communications team controls the layout. Keep the calculation independent of the presentation.
 
-In C# code, the SRP can be applied by creating classes that have a single responsibility and by separating concerns into separate classes. For example, if a class is responsible for both validating user input and processing that input, it would be better to split those responsibilities into separate classes, each with its own single responsibility.
+```csharp
+using System;
+using System.Globalization;
 
-By adhering to the SRP, C# code can be designed to be more modular and easier to maintain, with fewer bugs and greater flexibility. It can also make code easier to reuse and extend, as each class can be designed to do one thing well, without needing to understand and modify a complex, multi-purpose class.
+var total = InvoicePolicy.Total(100m, 10m);
+Console.WriteLine(InvoiceText.Render(total));
+
+static class InvoicePolicy
+{
+    public static decimal Total(decimal subtotal, decimal discount)
+    {
+        if (discount < 0 || discount > subtotal)
+            throw new ArgumentOutOfRangeException(nameof(discount));
+        return subtotal - discount;
+    }
+}
+static class InvoiceText
+{
+    public static string Render(decimal amount) =>
+        "Due: " + amount.ToString("F2", CultureInfo.InvariantCulture);
+}
+```
+
+Expected output
+
+```text
+Due: 90.00
+```
+
+A layout change should leave the discount rules alone. Splitting every arithmetic step into a separate class scatters a cohesive policy. Look at which changes actually occur together.
+
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)

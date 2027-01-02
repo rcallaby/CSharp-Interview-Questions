@@ -2,112 +2,33 @@
 
 ## Can you give an example of how to implement the Composite pattern in C# for creating a tree-like structure?
 
-The composite pattern is a structural design pattern that allows you to build structures of objects in the form of a tree. The key idea is to have a single component interface that can represent both simple and complex components, and to define a composite component that contains child components. Here's a simple implementation of the composite pattern in C#:
+**Composite** lets a client perform a common operation on a leaf or a group. A group performs the operation recursively on its children. Keep child management off the leaf contract.
 
-```
-using System.Collections.Generic;
+```csharp
+using System;
 
-interface IComponent
+INode root = new Branch(new Leaf(2), new Branch(new Leaf(3), new Leaf(4)));
+Console.WriteLine(root.Total());
+
+interface INode { int Total(); }
+record Leaf(int Value) : INode
 {
-    void Add(IComponent component);
-    void Remove(IComponent component);
-    IComponent GetChild(int index);
-    string Operation();
+    public int Total() => Value;
 }
-
-class Leaf : IComponent
+record Branch(INode Left, INode Right) : INode
 {
-    private string _name;
-
-    public Leaf(string name)
-    {
-        _name = name;
-    }
-
-    public void Add(IComponent component)
-    {
-        // Leaves do not have children so this method is not implemented
-    }
-
-    public void Remove(IComponent component)
-    {
-        // Leaves do not have children so this method is not implemented
-    }
-
-    public IComponent GetChild(int index)
-    {
-        // Leaves do not have children so this method is not implemented
-        return null;
-    }
-
-    public string Operation()
-    {
-        return _name;
-    }
+    public int Total() => checked(Left.Total() + Right.Total());
 }
-
-class Composite : IComponent
-{
-    private List<IComponent> _children = new List<IComponent>();
-
-    public void Add(IComponent component)
-    {
-        _children.Add(component);
-    }
-
-    public void Remove(IComponent component)
-    {
-        _children.Remove(component);
-    }
-
-    public IComponent GetChild(int index)
-    {
-        return _children[index];
-    }
-
-    public string Operation()
-    {
-        int i = 0;
-        string result = "Branch(";
-
-        foreach (IComponent component in _children)
-        {
-            result += component.Operation();
-            if (i != _children.Count - 1)
-            {
-                result += "+";
-            }
-            i++;
-        }
-
-        return result + ")";
-    }
-}
-
 ```
-You can use this implementation to build a tree structure of objects. For example:
 
+Expected output
+
+```text
+9
 ```
-class Program
-{
-    static void Main(string[] args)
-    {
-        // Initialize a composite structure
-        Composite root = new Composite();
-        root.Add(new Leaf("Leaf A"));
-        root.Add(new Leaf("Leaf B"));
 
-        Composite comp = new Composite();
-        comp.Add(new Leaf("Leaf C"));
-        comp.Add(new Leaf("Leaf D"));
+This binary tree sums every occurrence, including repeated references. A general graph may require cycle detection or deduplication. Deep recursion can exhaust the stack. For a flat collection, use a simple aggregation.
 
-        root.Add(comp);
-        root.Add(new Leaf("Leaf E"));
+### References
 
-        // Display the whole tree
-        Console.WriteLine("Whole tree structure:");
-        Console.WriteLine(root.Operation());
-    }
-}
-
-```
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

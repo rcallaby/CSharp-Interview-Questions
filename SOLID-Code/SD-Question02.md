@@ -2,18 +2,37 @@
 
 ## How would you refactor C# code that is tightly coupled between multiple classes?
 
-Refactoring tightly coupled C# code can be a challenging task, but there are several techniques and patterns that you can use to achieve this goal. Here are a few steps that you can take to refactor C# code that is tightly coupled between multiple classes:
+First identify a change that propagates unnecessarily. If a shipping rule constructs a database client just to look up a fee, a database change can disturb the pricing logic.
 
-Identify the dependencies: The first step is to identify the dependencies between the classes. This involves examining the code and identifying which classes depend on each other, and how they interact with each other.
+1. Capture the current behavior in tests, including missing data and failure cases.
+2. Define what the pricing policy needs in business terms.
+3. Supply that capability where the application is assembled.
+4. Replace one caller at a time, comparing behavior before removing the old path.
 
-Reduce dependencies: Once you have identified the dependencies, you can start reducing them. One way to do this is by introducing interfaces and abstract classes. By using interfaces and abstract classes, you can define a contract between classes, which makes it easier to swap out one implementation for another without affecting the rest of the code.
+For a single lookup a delegate may be enough.
 
-Use Dependency Injection: Dependency Injection (DI) is a pattern that allows you to decouple the creation of objects from their use. Instead of creating an object directly in a class, you can inject the object as a dependency. This makes it easier to replace the implementation of a dependency, without affecting the rest of the code.
+```csharp
+using System;
 
-Use Design Patterns: Design patterns are reusable solutions to common software design problems. There are several design patterns that can help you reduce coupling in your code, such as the Observer pattern, the Adapter pattern, and the Command pattern.
+var quote = new Quote(zone => zone == "local" ? 2m : 5m);
+Console.WriteLine(quote.Total(10m, "local"));
 
-Use SOLID Principles: The SOLID principles are a set of principles for object-oriented software design. They provide guidelines for creating software that is easy to maintain, extend, and test. By following these principles, you can create code that is more flexible and less tightly coupled.
+sealed class Quote(Func<string, decimal> feeFor)
+{
+    public decimal Total(decimal goods, string zone) => goods + feeFor(zone);
+}
+```
 
-Write Tests: Finally, it is essential to write tests for your code. Writing tests ensures that your code works as expected, and it allows you to make changes to your code with confidence. When refactoring tightly coupled code, tests can help you ensure that you have not introduced any regressions in your code.
+Expected output
 
-In summary, refactoring tightly coupled C# code requires a combination of techniques such as identifying dependencies, reducing dependencies, using dependency injection, design patterns, SOLID principles, and writing tests. By using these techniques, you can create code that is easier to maintain, extend, and test.
+```text
+12
+```
+
+The caller supplies the lookup by constructor injection. Dependency inversion concerns which side defines the contract. If a dependency is stable and inexpensive, wrapping it solely to increase the interface count adds maintenance work.
+
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)
+- [Dependency injection in .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection)

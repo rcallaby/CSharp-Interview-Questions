@@ -1,9 +1,15 @@
 # Question 2 - Design Patterns
 
-# What is the difference between a design pattern and a Architecture Pattern?
+## How does a design pattern differ from an architectural pattern?
 
-A design pattern is a reusable solution to a commonly occurring problem in software design. It provides a way to structure the code in a maintainable and scalable way, without having to write the same code over and over again. Design patterns are typically focused on specific software development tasks, such as creating objects, managing dependencies, or managing the flow of control. Examples of design patterns in C# include the Singleton pattern, Factory Method pattern, and the Observer pattern.
+The difference is usually the **scope of the decision**. A design pattern describes a collaboration among objects or functions. An architectural pattern shapes boundaries, dependencies and communication across a substantial part of an application.
 
-On the other hand, an architecture pattern is a high-level, overall approach to designing the structure of a software system. It defines the way in which different parts of a system interact and collaborate with each other to fulfill the requirements of the system. Architecture patterns provide a blueprint for organizing the code, dividing it into modules, and managing the relationships between these modules. Examples of architecture patterns in C# include the Model-View-Controller (MVC) pattern, the Model-View-ViewModel (MVVM) pattern, and the Microservices pattern.
+For example, a layered application might separate presentation, business policy and persistence. Inside its presentation layer, an Adapter could convert a legacy response into the model a view expects. The adapter can change without reorganizing all the layers.
 
-Design patterns are focused on solving specific design problems, while architecture patterns are focused on providing a high-level, overall structure for the code.
+The boundary is contextual. MVC may organize an entire small application or just the presentation layer of a larger one. Ask which responsibilities the pattern separates and what must change together. Extra layers can isolate changes but also add mapping and navigation costs. A small, stable application may need fewer boundaries.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)
+- [MVC](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview)

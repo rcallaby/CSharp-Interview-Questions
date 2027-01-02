@@ -2,71 +2,45 @@
 
 ## How can you use Interfaces in C# to reduce coupling and improve maintainability?
 
-In C#, interfaces are a powerful tool for reducing coupling and improving maintainability in your codebase. Interfaces define a contract that classes must adhere to, allowing you to work with objects without needing to know their specific implementations. This helps decouple components, making your code more flexible, modular, and easier to maintain. Let's go through an example to illustrate how interfaces achieve this:
+An interface can let a client express the smallest capability it uses. Here the client controls a trip without depending on how a vehicle stores fuel or changes gears.
 
-Suppose you're building a simple application that involves different types of vehicles: cars and bicycles. Instead of directly coupling your code to specific implementations of these vehicles, you can use interfaces to define a common contract for all vehicles.
+```csharp
+using System;
 
-```
-// Define an interface for vehicles
-public interface IVehicle
+Trip(new Car());
+Trip(new Bicycle());
+
+static void Trip(IVehicle vehicle)
 {
-    void Start();
-    void Stop();
+    vehicle.Start();
+    vehicle.Stop();
 }
 
-// Car class implementing the IVehicle interface
-public class Car : IVehicle
+interface IVehicle { void Start(); void Stop(); }
+sealed class Car : IVehicle
 {
-    public void Start()
-    {
-        Console.WriteLine("Car started.");
-    }
-
-    public void Stop()
-    {
-        Console.WriteLine("Car stopped.");
-    }
+    public void Start() => Console.WriteLine("Drive");
+    public void Stop() => Console.WriteLine("Brake");
 }
-
-// Bicycle class implementing the IVehicle interface
-public class Bicycle : IVehicle
+sealed class Bicycle : IVehicle
 {
-    public void Start()
-    {
-        Console.WriteLine("Bicycle started pedaling.");
-    }
-
-    public void Stop()
-    {
-        Console.WriteLine("Bicycle stopped pedaling.");
-    }
+    public void Start() => Console.WriteLine("Pedal");
+    public void Stop() => Console.WriteLine("Brake");
 }
 ```
 
-With the interface IVehicle defined, both Car and Bicycle classes implement this interface. This means they must provide implementations for the Start() and Stop() methods. Now, you can use these classes without tightly coupling your code to their implementations:
+Expected output
 
-```
-class Program
-{
-    static void Main(string[] args)
-    {
-        IVehicle car = new Car();
-        IVehicle bicycle = new Bicycle();
-
-        // Start and stop the vehicles without knowing their specific types
-        StartAndStopVehicle(car);
-        StartAndStopVehicle(bicycle);
-    }
-
-    static void StartAndStopVehicle(IVehicle vehicle)
-    {
-        vehicle.Start();
-        // Some other actions...
-        vehicle.Stop();
-    }
-}
+```text
+Drive
+Brake
+Pedal
+Brake
 ```
 
-In this example, the StartAndStopVehicle method can work with any object that implements the IVehicle interface. This means you can easily add new vehicle types without needing to modify the existing code that uses the StartAndStopVehicle method. This separation of concerns improves code maintainability and allows for easy extensibility.
+The contract here means start and stop movement. If `Start` meant start an engine, a bicycle would be a poor substitute. ISP favors contracts shaped by client needs. Adding a `Refuel` member would burden clients and implementers that have no use for it. An interface mirroring every concrete member may offer little separation.
 
-To sum up, using interfaces in C# helps reduce coupling by allowing you to interact with objects based on their behaviors rather than their concrete types. This enables more modular and maintainable code as you can introduce new implementations without affecting existing code that relies on the interface contract.
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)

@@ -2,166 +2,67 @@
 
 ## Can you develop a program using design patterns that implements AES Encryption/Decryption?
 
-We will use the **Strategy Pattern** to separate encryption and decryption strategies and the **Singleton Pattern** to manage the cryptographic provider.
-
-### Design Overview:
-1. **Strategy Pattern**: To separate the encryption and decryption algorithms. This will allow easy switching between different encryption strategies if needed in the future.
-2. **Singleton Pattern**: To ensure that the cryptographic provider (AES in this case) is used in a thread-safe and consistent way.
-
-### AES Encryption/Decryption Program in C#:
+Use a **Facade** to keep authenticated encryption and decryption behind two operations. Each operation owns its `AesGcm` instance. Sharing one disposable, mutable provider as a Singleton creates ownership and concurrency problems. This .NET 8+ example uses one fresh key per demonstration and encrypts exactly one message with it.
 
 ```csharp
 using System;
-using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-public class AESFactory
+if (!AesGcm.IsSupported) throw new PlatformNotSupportedException();
+byte[] key = RandomNumberGenerator.GetBytes(32);
+try
 {
-    // Singleton for AES provider
-    private static readonly AESFactory _instance = new AESFactory();
-    private AesCryptoServiceProvider _aesProvider;
-
-    private AESFactory()
+    var packet = Messages.Seal(key, Encoding.UTF8.GetBytes("Hello"));
+    Console.WriteLine(Encoding.UTF8.GetString(Messages.Open(key, packet)));
+    packet.Tag[0] ^= 1;
+    try
     {
-        // Initialize AES provider
-        _aesProvider = new AesCryptoServiceProvider();
+        Messages.Open(key, packet);
+        throw new InvalidOperationException("Expected authentication failure");
     }
-
-    public static AESFactory Instance => _instance;
-
-    public AesCryptoServiceProvider GetAESProvider()
+    catch (AuthenticationTagMismatchException)
     {
-        return _aesProvider;
+        Console.WriteLine("Rejected");
     }
 }
+finally { CryptographicOperations.ZeroMemory(key); }
 
-public interface IEncryptionStrategy
+sealed record Packet(byte[] Nonce, byte[] Body, byte[] Tag);
+static class Messages
 {
-    byte[] Encrypt(string plainText, byte[] key, byte[] iv);
-    string Decrypt(byte[] cipherText, byte[] key, byte[] iv);
-}
-
-public class AESEncryption : IEncryptionStrategy
-{
-    public byte[] Encrypt(string plainText, byte[] key, byte[] iv)
+    public static Packet Seal(byte[] key, byte[] data)
     {
-        using (AesCryptoServiceProvider aes = AESFactory.Instance.GetAESProvider())
-        {
-            aes.Key = key;
-            aes.IV = iv;
-            aes.Mode = CipherMode.CBC;
-            aes.Padding = PaddingMode.PKCS7;
-
-            ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
-            using (MemoryStream ms = new MemoryStream())
-            {
-                using (CryptoStream cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
-                {
-                    using (StreamWriter writer = new StreamWriter(cs))
-                    {
-                        writer.Write(plainText);
-                    }
-                }
-                return ms.ToArray();
-            }
-        }
+        byte[] nonce = RandomNumberGenerator.GetBytes(12);
+        byte[] body = new byte[data.Length];
+        byte[] tag = new byte[16];
+        using var aes = new AesGcm(key, 16);
+        aes.Encrypt(nonce, data, body, tag);
+        return new Packet(nonce, body, tag);
     }
-
-    public string Decrypt(byte[] cipherText, byte[] key, byte[] iv)
+    public static byte[] Open(byte[] key, Packet packet)
     {
-        using (AesCryptoServiceProvider aes = AESFactory.Instance.GetAESProvider())
-        {
-            aes.Key = key;
-            aes.IV = iv;
-            aes.Mode = CipherMode.CBC;
-            aes.Padding = PaddingMode.PKCS7;
-
-            ICryptoTransform decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
-            using (MemoryStream ms = new MemoryStream(cipherText))
-            {
-                using (CryptoStream cs = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
-                {
-                    using (StreamReader reader = new StreamReader(cs))
-                    {
-                        return reader.ReadToEnd();
-                    }
-                }
-            }
-        }
-    }
-}
-
-public class AESContext
-{
-    private IEncryptionStrategy _strategy;
-
-    public AESContext(IEncryptionStrategy strategy)
-    {
-        _strategy = strategy;
-    }
-
-    public void SetStrategy(IEncryptionStrategy strategy)
-    {
-        _strategy = strategy;
-    }
-
-    public byte[] Encrypt(string plainText, byte[] key, byte[] iv)
-    {
-        return _strategy.Encrypt(plainText, key, iv);
-    }
-
-    public string Decrypt(byte[] cipherText, byte[] key, byte[] iv)
-    {
-        return _strategy.Decrypt(cipherText, key, iv);
-    }
-}
-
-class Program
-{
-    static void Main()
-    {
-        // Example usage
-        string plainText = "This is a secret message!";
-        byte[] key = Encoding.UTF8.GetBytes("1234567890123456"); // 16-byte key for AES-128
-        byte[] iv = Encoding.UTF8.GetBytes("1234567890123456");  // 16-byte IV for AES CBC mode
-
-        // Set encryption strategy
-        AESContext context = new AESContext(new AESEncryption());
-
-        // Encrypt
-        byte[] encrypted = context.Encrypt(plainText, key, iv);
-        Console.WriteLine("Encrypted (Base64): " + Convert.ToBase64String(encrypted));
-
-        // Decrypt
-        string decrypted = context.Decrypt(encrypted, key, iv);
-        Console.WriteLine("Decrypted: " + decrypted);
+        byte[] result = new byte[packet.Body.Length];
+        using var aes = new AesGcm(key, 16);
+        aes.Decrypt(packet.Nonce, packet.Body, packet.Tag, result);
+        return result;
     }
 }
 ```
 
-### Explanation:
+Expected output
 
-1. **AESFactory (Singleton Pattern)**: 
-   - The `AESFactory` class ensures that there is only one instance of the `AesCryptoServiceProvider` (AES provider) in the application, preventing repeated initialization and ensuring that the provider is used consistently.
-   - The instance of the AES provider is accessible through the `AESFactory.Instance` property.
+```text
+Hello
+Rejected
+```
 
-2. **IEncryptionStrategy Interface**:
-   - The `IEncryptionStrategy` interface defines the contract for the encryption and decryption methods.
-   - This allows easy switching between different encryption strategies if you decide to implement another encryption algorithm in the future.
+The second call tests authentication failure. Only return plaintext after successful verification. Store the nonce and tag with the ciphertext and keep the key separate. Never reuse a nonce with the same key. This demonstration does not implement a long-lived key or nonce management scheme. Use a managed key service and a reviewed uniqueness policy for repeated encryption.
 
-3. **AESEncryption (Strategy Pattern)**:
-   - The `AESEncryption` class implements the `IEncryptionStrategy` interface, defining the encryption and decryption logic using AES.
-   - It uses AES in CBC (Cipher Block Chaining) mode and applies PKCS7 padding.
+A Strategy interface is useful only when the caller genuinely needs interchangeable implementations with equivalent protection. A design pattern cannot establish cryptographic safety.
 
-4. **AESContext**:
-   - This class acts as a context that uses the strategy to encrypt or decrypt data. The context allows changing the encryption strategy at runtime, making it flexible and extensible.
+### References
 
-5. **Main Method**:
-   - The `Main` method demonstrates how to use the `AESContext` to encrypt and decrypt a simple message using AES. The encrypted message is printed in Base64 format.
-
-### Benefits of Design Patterns:
-- **Strategy Pattern**: Encapsulates encryption and decryption strategies, making it easy to swap out AES for another algorithm (like RSA or DES) if required.
-- **Singleton Pattern**: Ensures the cryptographic provider is created only once, optimizing resource usage.
-
-This program provides a solid foundation for AES encryption and decryption while utilizing design patterns to promote extensibility and maintainability.
+- [AesGcm.Encrypt](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.aesgcm.encrypt?view=net-10.0)
+- [AesGcm.Decrypt](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.aesgcm.decrypt)
+- [Cross-platform cryptography](https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography)

@@ -2,67 +2,48 @@
 
 ## Can you explain the Dependency Inversion Principle (DIP) and how it relates to LINQ code?
 
-The Dependency Inversion Principle (DIP) is a design principle in object-oriented programming that aims to reduce the coupling between software modules. The principle states that high-level modules should not depend on low-level modules but should depend on abstractions. Abstractions should not depend on details; details should depend on abstractions. This means that the code should be written in such a way that changes in one module do not affect other modules that depend on it.
+**Dependency Inversion** puts the required reading contract next to the reporting policy. A data adapter implements it. In a multi-project application the adapter references the policy contract. The application entry point selects the implementation.
 
-LINQ (Language-Integrated Query) is a feature in .NET that provides a consistent way to query data from different data sources. LINQ allows you to write queries against collections of objects, databases, XML documents, and other data sources in a language-independent way.
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-The Dependency Inversion Principle can be applied to LINQ code by separating the business logic from the data access logic. This can be done by defining an interface that represents the data access logic and implementing it in a separate class. The business logic can then depend on the interface rather than the concrete implementation.
+var data = new[] { new Customer("Ada", "London"), new Customer("Sam", "York") };
+var report = new Report(new LocalCustomers(data));
+Console.WriteLine(report.ForCity("London"));
 
-For example, consider the following LINQ query:
-
-```
-var customers = from c in db.Customers
-                where c.City == "London"
-                select c;
-
-```
-This query depends on the Customers table in the database. If the schema of the table changes, the query may no longer work. To apply the Dependency Inversion Principle, we can define an interface that represents the data access logic:
-
-```
-public interface ICustomerRepository
+interface ICustomerNames
 {
-    IQueryable<Customer> GetCustomersByCity(string city);
+    IReadOnlyList<string> InCity(string city);
 }
-
-```
-We can then implement this interface in a separate class:
-
-```
-public class CustomerRepository : ICustomerRepository
+sealed class Report(ICustomerNames source)
 {
-    private readonly MyDbContext db;
-
-    public CustomerRepository(MyDbContext db)
-    {
-        this.db = db;
-    }
-
-    public IQueryable<Customer> GetCustomersByCity(string city)
-    {
-        return from c in db.Customers
-               where c.City == city
-               select c;
-    }
+    public string ForCity(string city) => string.Join(", ", source.InCity(city));
 }
-
-```
-The business logic can now depend on the ICustomerRepository interface rather than the concrete implementation:
-
-```
-public class CustomerService
+sealed record Customer(string Name, string City);
+sealed class LocalCustomers(Customer[] rows) : ICustomerNames
 {
-    private readonly ICustomerRepository customerRepository;
-
-    public CustomerService(ICustomerRepository customerRepository)
-    {
-        this.customerRepository = customerRepository;
-    }
-
-    public IQueryable<Customer> GetCustomersByCity(string city)
-    {
-        return customerRepository.GetCustomersByCity(city);
-    }
+    public IReadOnlyList<string> InCity(string city) =>
+        rows.Where(c => c.City == city)
+            .Select(c => c.Name)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
 }
-
 ```
-By applying the Dependency Inversion Principle, we have separated the business logic from the data access logic, which makes the code more modular and easier to maintain. If the schema of the Customers table changes, we only need to update the implementation of the ICustomerRepository interface, and the business logic remains unchanged.
+
+Expected output
+
+```text
+Ada
+```
+
+Constructor injection supplies the dependency. LINQ implements the lookup inside the adapter. A database replacement should agree on case sensitivity, ordering and empty results. It can evaluate the query before its context is disposed. Materializing results costs memory. For large reports design a paging or streaming contract explicitly. Returning `IQueryable<T>` instead would expose provider behavior to the caller.
+
+### References
+
+- [SOLID principles](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html)
+- [Architectural principles](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles)
+- [Dependency injection in .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection)
+- [LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries)
+- [Standard query operators](https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/)

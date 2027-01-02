@@ -7,7 +7,7 @@ Writing clean code in C# (or any programming language) is crucial for several re
 - Readability and Understanding:
 Clean code is easy to read and comprehend, which means that anyone, including your future self and other team members, can quickly understand what the code is doing. This is particularly important when dealing with complex logic or algorithms. Consider this example:
 
-```
+```csharp
 // Unclean Code
 for(int i=0;i<arr.Length;i++){if(arr[i]==x){return i;}}
 return -1;
@@ -29,7 +29,7 @@ The clean code version uses proper formatting and naming conventions, making it 
 Maintainability:
 Clean code is easier to maintain because it reduces the chances of introducing bugs while making changes. It also allows for quicker bug fixes and enhancements. Compare the following code snippets:
 
-```
+```csharp
 // Unclean Code
 int res = a + b; // Calculating result
 return res * 2; // Doubling the result
@@ -45,7 +45,7 @@ In the clean code example, the developer's intention is clear, making it less li
 Collaboration:
 When working in a team, clean code facilitates collaboration. Team members can easily understand and contribute to the codebase without unnecessary confusion. Compare these two approaches to handling exceptions:
 
-```
+```csharp
 // Unclean Code
 try { /* some code */ }
 catch (Exception e) { }
@@ -71,7 +71,7 @@ Writing clean code helps prevent the accumulation of technical debt. Technical d
 Easier Debugging:
 Clean code makes debugging simpler because you can quickly identify where an issue might be occurring. Consider this example:
 
-```
+```csharp
 // Unclean Code
 int result = PerformComplexCalculation(input) + 5; // Complicated logic here
 

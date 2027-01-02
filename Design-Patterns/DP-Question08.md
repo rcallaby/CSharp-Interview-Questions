@@ -2,113 +2,45 @@
 
 ## Can you explain the use of the builder pattern for constructing complex objects?
 
-Yes, of course! The Builder pattern is a creational design pattern that provides a way to construct complex objects step by step. It's especially useful when the construction process is complex, and the resulting objects are expected to be different in some way. The Builder pattern allows the construction process to be separated from the object being constructed, making it easier to change the construction process or the object being constructed independently.
+A **Builder** separates construction steps from the finished product. A director can package a common sequence of steps. Here the builder collects choices and produces a fresh snapshot each time.
 
-Here's how the Builder pattern works in C#:
+```csharp
+using System;
+using System.Collections.Generic;
 
-Create a Builder interface that defines the steps required to build the complex object.
-Create concrete builder classes that implement the Builder interface and provide a specific implementation for each step.
-Create a Director class that knows how to construct the complex object using the Builder interface.
-The client code creates an instance of the Director class, and passes in a specific concrete Builder instance to construct the desired object.
+var builder = new SandwichBuilder();
+var first = builder.Add("cheese").Build();
+var second = builder.Add("tomato").Build();
+Console.WriteLine(first.Filling);
+Console.WriteLine(second.Filling);
 
-Here's an example of using the Builder pattern in C# to construct a sandwich:
-
-```
-interface ISandwichBuilder
+sealed record Sandwich(string Filling);
+sealed class SandwichBuilder
 {
-    void AddBread();
-    void AddMeat();
-    void AddCheese();
-    void AddVeggies();
-    Sandwich GetSandwich();
-}
-
-class SandwichBuilder : ISandwichBuilder
-{
-    private Sandwich _sandwich;
-
-    public SandwichBuilder()
+    private readonly List<string> fillings = new();
+    public SandwichBuilder Add(string item)
     {
-        _sandwich = new Sandwich();
+        ArgumentException.ThrowIfNullOrWhiteSpace(item);
+        fillings.Add(item);
+        return this;
     }
-
-    public void AddBread()
+    public Sandwich Build()
     {
-        _sandwich.Bread = "Whole Wheat";
-    }
-
-    public void AddMeat()
-    {
-        _sandwich.Meat = "Turkey";
-    }
-
-    public void AddCheese()
-    {
-        _sandwich.Cheese = "Cheddar";
-    }
-
-    public void AddVeggies()
-    {
-        _sandwich.Veggies = "Lettuce, Tomatoes, Onions";
-    }
-
-    public Sandwich GetSandwich()
-    {
-        return _sandwich;
+        if (fillings.Count == 0) throw new InvalidOperationException();
+        return new Sandwich(string.Join(", ", fillings));
     }
 }
-
-class Sandwich
-{
-    public string Bread { get; set; }
-    public string Meat { get; set; }
-    public string Cheese { get; set; }
-    public string Veggies { get; set; }
-}
-
-class SandwichMaker
-{
-    private readonly ISandwichBuilder _builder;
-
-    public SandwichMaker(ISandwichBuilder builder)
-    {
-        _builder = builder;
-    }
-
-    public void BuildSandwich()
-    {
-        _builder.AddBread();
-        _builder.AddMeat();
-        _builder.AddCheese();
-        _builder.AddVeggies();
-    }
-
-    public Sandwich GetSandwich()
-    {
-        return _builder.GetSandwich();
-    }
-}
-
-class Program
-{
-    static void Main(string[] args)
-    {
-        ISandwichBuilder builder = new SandwichBuilder();
-        SandwichMaker maker = new SandwichMaker(builder);
-        maker.BuildSandwich();
-        Sandwich sandwich = maker.GetSandwich();
-
-        Console.WriteLine("Bread: " + sandwich.Bread);
-        Console.WriteLine("Meat: " + sandwich.Meat);
-        Console.WriteLine("Cheese: " + sandwich.Cheese);
-        Console.WriteLine("Veggies: " + sandwich.Veggies);
-
-        Console.ReadLine();
-    }
-}
-
 ```
 
-In this example, the SandwichBuilder class implements the ISandwichBuilder interface, providing a specific implementation for each step of building a sandwich. The SandwichMaker class uses the ISandwichBuilder interface to build a sandwich, and the client code creates an instance of the SandwichMaker class, passing in a SandwichBuilder instance to construct the desired sandwich object. This way, the construction process is separated from the object being constructed, making it easier to change the construction process or the object being constructed independently.
+Expected output
 
-The Builder pattern provides a flexible way to construct complex objects by separating the construction process from the object being constructed. It's especially useful when the construction process is complex and the resulting objects are expected to be different in some way. By using the Builder pattern, you can change the construction process or the object being constructed without affecting the other parts of the code, making your code more maintainable and flexible.
+```text
+cheese
+cheese, tomato
+```
+
+This builder retains choices. The first product contains an immutable string and cannot change as the builder evolves. Document reuse or reset behavior. For a small set of required inputs, a constructor usually communicates the contract better.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

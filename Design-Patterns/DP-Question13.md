@@ -2,8 +2,44 @@
 
 ## What is the State pattern in C# and how does it differ from a state machine?
 
-The State design pattern is a design pattern in the field of software engineering that is used to encapsulate state-specific behavior within individual objects, known as states, in such a way that the behavior of an object changes as its state changes. In C#, the State pattern can be implemented using interfaces, abstract classes, or concrete classes.
+A **state machine** specifies states, events and transitions. The **State pattern** implements state-dependent behavior by delegating to an object representing the current state. The two can be used together.
 
-In a state machine, states and transitions between states are explicitly defined, and the state machine is responsible for maintaining and updating its current state based on events or actions. In contrast, in the State pattern, the responsibility for maintaining and updating the current state is placed on the individual objects representing the states, rather than the state machine.
+```csharp
+using System;
 
-So, the main difference between the two is that the State pattern focuses on encapsulating state-specific behavior within individual objects, while a state machine focuses on defining and maintaining states and transitions between states. The State pattern provides a more object-oriented approach to state management, as it allows for the encapsulation of behavior within individual objects, making the code more maintainable and reusable.
+var door = new Door();
+Console.WriteLine(door.Status);
+door.Toggle();
+Console.WriteLine(door.Status);
+
+interface IState { string Name { get; } IState Toggle(); }
+sealed class Closed : IState
+{
+    public string Name => "Closed";
+    public IState Toggle() => new Open();
+}
+sealed class Open : IState
+{
+    public string Name => "Open";
+    public IState Toggle() => new Closed();
+}
+sealed class Door
+{
+    private IState state = new Closed();
+    public string Status => state.Name;
+    public void Toggle() => state = state.Toggle();
+}
+```
+
+Expected output
+
+```text
+Closed
+Open
+```
+
+This two-state example favors an enum in everyday code. State objects become useful when several operations vary together. Distributed transition logic can make the full graph harder to inspect, so test each valid and invalid transition.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)

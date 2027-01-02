@@ -2,59 +2,30 @@
 
 ## How can you use the Facade pattern in C# to simplify a complex system?
 
-The Facade pattern is a design pattern used to provide a simplified interface to a complex system. It defines a higher-level interface that makes the underlying system easier to use by encapsulating the complexities of the system and providing a simple, user-friendly interface. In C#, you can implement the Facade pattern by creating a class that acts as a facade, or a front-end, for the complex system. This class provides a simplified, unified interface to the complex system and acts as a proxy for the underlying components.
+A **Facade** offers a focused entry point to a subsystem. It hides the sequence of calls needed for a common task while allowing specialized clients to use lower-level APIs.
 
-Here's a simple example of how you might implement the Facade pattern in C#:
+```csharp
+using System;
 
+var reports = new Reports(new Reader(), new Formatter());
+Console.WriteLine(reports.Summary());
+
+sealed class Reader { public int Count() => 3; }
+sealed class Formatter { public string Render(int count) => $"Orders: {count}"; }
+sealed class Reports(Reader reader, Formatter formatter)
+{
+    public string Summary() => formatter.Render(reader.Count());
+}
 ```
-public class ComplexSystem
-{
-    public void MethodA()
-    {
-        Console.WriteLine("ComplexSystem MethodA");
-    }
 
-    public void MethodB()
-    {
-        Console.WriteLine("ComplexSystem MethodB");
-    }
-}
+Expected output
 
-public class Facade
-{
-    private ComplexSystem _complexSystem;
-
-    public Facade(ComplexSystem complexSystem)
-    {
-        _complexSystem = complexSystem;
-    }
-
-    public void Method1()
-    {
-        Console.WriteLine("Facade Method1");
-        _complexSystem.MethodA();
-    }
-
-    public void Method2()
-    {
-        Console.WriteLine("Facade Method2");
-        _complexSystem.MethodB();
-    }
-}
-
-class Program
-{
-    static void Main(string[] args)
-    {
-        ComplexSystem complexSystem = new ComplexSystem();
-        Facade facade = new Facade(complexSystem);
-
-        facade.Method1();
-        facade.Method2();
-
-        Console.ReadKey();
-    }
-}
-
+```text
+Orders: 3
 ```
-In this example, the ComplexSystem class represents the complex system that we want to simplify. The Facade class provides a simplified interface to the ComplexSystem class by encapsulating its complexity and providing a unified interface. The Facade class's methods Method1 and Method2 provide a simple, unified way to access the underlying functionality of the ComplexSystem class. This makes it easier to use the complex system, as the client code can interact with the system through the Facade class instead of directly with the complex system.
+
+A Facade simplifies a workflow. An Adapter translates an existing API to a required contract. Keep the facade narrow. A single class coordinating every subsystem becomes another source of coupling.
+
+### References
+
+- [Design pattern catalog](https://refactoring.guru/design-patterns/catalog)
